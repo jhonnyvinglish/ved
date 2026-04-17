@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PrepAI — Your AI-powered interview preparation platform. Resume builder, concept revision, and mock interviews all in one place.">
+  <title>PrepAI — AI Interview Preparation Platform</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+</head>
+<body>
+
+<!-- ═══ Navbar ═══ -->
+<nav class="navbar" id="navbar">
+  <a href="#" class="nav-logo" onclick="showSection('home')">⚡ PrepAI</a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#" class="active" data-section="home" onclick="showSection('home')">Home</a></li>
+    <li><a href="#" data-section="resume" onclick="showSection('resume')">Resume Builder</a></li>
+    <li><a href="#" data-section="concepts" onclick="showSection('concepts')">Concepts</a></li>
+    <li><a href="#" data-section="interview" onclick="showSection('interview')">Mock Interview</a></li>
+    <li><a href="#" data-section="dashboard" onclick="showSection('dashboard')">Dashboard</a></li>
+  </ul>
+  <button class="nav-cta" onclick="showSection('interview')">Start Practicing</button>
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ═══ Home Section ═══ -->
+<section class="section active" id="sec-home">
+  <div class="hero">
+    <div class="hero-bg">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-badge"><span class="dot"></span> AI-Powered Platform</div>
+      <h1>Ace Every Interview<br>with <span class="grad">PrepAI</span></h1>
+      <p>From resume building to concept revision to mock interviews — your complete AI-powered interview preparation companion.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showSection('resume')">Build Your Resume</button>
+        <button class="btn-secondary" onclick="showSection('interview')">Try Mock Interview</button>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card fade-up"><div class="num" data-count="10000">0</div><div class="label">Users Prepared</div></div>
+        <div class="stat-card fade-up"><div class="num" data-count="500">0</div><div class="label">Concept Cards</div></div>
+        <div class="stat-card fade-up"><div class="num" data-count="50">0</div><div class="label">Interview Roles</div></div>
+        <div class="stat-card fade-up"><div class="num" data-count="95">0</div><div class="label">Success Rate %</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <div style="max-width:1200px;margin:80px auto 0;">
+    <div class="section-header fade-up">
+      <h2>Everything You Need to Succeed</h2>
+      <p>A comprehensive suite of AI-powered tools designed to maximize your interview readiness.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card fade-up" onclick="showSection('resume')">
+        <div class="feature-icon" style="background:rgba(124,58,237,0.15);color:#a78bfa;">📄</div>
+        <h3>Smart Resume Builder</h3>
+        <p>Create ATS-friendly resumes with AI suggestions. Real-time preview and multiple templates.</p>
+      </div>
+      <div class="feature-card fade-up" onclick="showSection('concepts')">
+        <div class="feature-icon" style="background:rgba(6,182,212,0.15);color:#22d3ee;">🧠</div>
+        <h3>Concept Revision</h3>
+        <p>Master key topics with interactive flashcards covering DSA, System Design, OOP, and more.</p>
+      </div>
+      <div class="feature-card fade-up" onclick="showSection('interview')">
+        <div class="feature-icon" style="background:rgba(244,114,182,0.15);color:#f472b6;">🎤</div>
+        <h3>Mock Interviews</h3>
+        <p>Practice with our AI interviewer. Get real-time feedback on your answers and communication.</p>
+      </div>
+      <div class="feature-card fade-up" onclick="showSection('dashboard')">
+        <div class="feature-icon" style="background:rgba(34,197,94,0.15);color:#4ade80;">📊</div>
+        <h3>Progress Dashboard</h3>
+        <p>Track your preparation journey with detailed analytics, streaks, and personalized tips.</p>
+      </div>
+      <div class="feature-card fade-up">
+        <div class="feature-icon" style="background:rgba(251,191,36,0.15);color:#fbbf24;">⚡</div>
+        <h3>AI Feedback Engine</h3>
+        <p>Receive instant, personalized feedback on your responses powered by advanced AI models.</p>
+      </div>
+      <div class="feature-card fade-up">
+        <div class="feature-icon" style="background:rgba(248,113,113,0.15);color:#f87171;">🎯</div>
+        <h3>Role-Specific Prep</h3>
+        <p>Tailored preparation paths for Frontend, Backend, Data Science, DevOps, and more.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Resume Builder ═══ -->
+<section class="section" id="sec-resume">
+  <div class="section-header fade-up">
+    <h2>AI-Powered Resume Builder</h2>
+    <p>Build an ATS-optimized resume tailored to your target role with AI suggestions for improvement.</p>
+  </div>
+
+  <!-- Target Role Selector -->
+  <div class="target-role-bar fade-up">
+    <div class="target-role-label">🎯 Target Job Role</div>
+    <div class="target-role-options" id="targetRoleOptions">
+      <button class="role-chip" data-role="frontend" onclick="selectTargetRole(this)">Frontend Developer</button>
+      <button class="role-chip" data-role="backend" onclick="selectTargetRole(this)">Backend Developer</button>
+      <button class="role-chip" data-role="fullstack" onclick="selectTargetRole(this)">Full Stack Developer</button>
+      <button class="role-chip" data-role="data" onclick="selectTargetRole(this)">Data Scientist</button>
+      <button class="role-chip" data-role="devops" onclick="selectTargetRole(this)">DevOps Engineer</button>
+      <button class="role-chip" data-role="mobile" onclick="selectTargetRole(this)">Mobile Developer</button>
+      <button class="role-chip" data-role="ml" onclick="selectTargetRole(this)">ML Engineer</button>
+      <button class="role-chip" data-role="pm" onclick="selectTargetRole(this)">Product Manager</button>
+    </div>
+  </div>
+
+  <div class="step-tabs" id="resumeTabs">
+    <button class="step-tab active" onclick="showResumeStep(0)">① Personal Info</button>
+    <button class="step-tab" onclick="showResumeStep(1)">② Education</button>
+    <button class="step-tab" onclick="showResumeStep(2)">③ Experience</button>
+    <button class="step-tab" onclick="showResumeStep(3)">④ Projects</button>
+    <button class="step-tab" onclick="showResumeStep(4)">⑤ Skills</button>
+  </div>
+
+  <div class="resume-layout-3col">
+    <!-- Form Column -->
+    <div class="glass-card resume-form-col">
+      <!-- Step 0: Personal -->
+      <div class="resume-step" id="rStep0">
+        <div class="resume-form">
+          <div class="form-group"><label>Full Name</label><input id="r-name" placeholder="John Doe" oninput="updatePreview()"></div>
+          <div class="form-row">
+            <div class="form-group"><label>Email</label><input id="r-email" placeholder="john@example.com" oninput="updatePreview()"></div>
+            <div class="form-group"><label>Phone</label><input id="r-phone" placeholder="+1 234 567 890" oninput="updatePreview()"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>LinkedIn</label><input id="r-linkedin" placeholder="linkedin.com/in/johndoe" oninput="updatePreview()"></div>
+            <div class="form-group"><label>GitHub / Portfolio</label><input id="r-github" placeholder="github.com/johndoe" oninput="updatePreview()"></div>
+          </div>
+          <div class="form-group"><label>Professional Summary</label><textarea id="r-summary" placeholder="Results-driven software engineer with 3+ years of experience in building scalable web applications..." oninput="updatePreview()" rows="4"></textarea></div>
+        </div>
+      </div>
+      <!-- Step 1: Education -->
+      <div class="resume-step" id="rStep1" style="display:none">
+        <div class="resume-form">
+          <div class="form-row">
+            <div class="form-group"><label>Degree</label><input id="r-degree" placeholder="B.Tech in Computer Science" oninput="updatePreview()"></div>
+            <div class="form-group"><label>University</label><input id="r-university" placeholder="MIT" oninput="updatePreview()"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Year</label><input id="r-year" placeholder="2020 - 2024" oninput="updatePreview()"></div>
+            <div class="form-group"><label>GPA / Percentage</label><input id="r-gpa" placeholder="3.8 / 4.0" oninput="updatePreview()"></div>
+          </div>
+          <div class="form-group"><label>Relevant Coursework</label><input id="r-coursework" placeholder="Data Structures, Algorithms, Machine Learning..." oninput="updatePreview()"></div>
+        </div>
+      </div>
+      <!-- Step 2: Experience -->
+      <div class="resume-step" id="rStep2" style="display:none">
+        <div class="resume-form">
+          <div class="form-row">
+            <div class="form-group"><label>Job Title</label><input id="r-jobtitle" placeholder="Software Engineer Intern" oninput="updatePreview()"></div>
+            <div class="form-group"><label>Company</label><input id="r-company" placeholder="Google" oninput="updatePreview()"></div>
+          </div>
+          <div class="form-group"><label>Duration</label><input id="r-duration" placeholder="Jun 2023 - Aug 2023" oninput="updatePreview()"></div>
+          <div class="form-group">
+            <label>Description <span class="ai-hint">💡 Use bullet points starting with action verbs</span></label>
+            <textarea id="r-jobdesc" placeholder="• Developed RESTful APIs serving 10K+ daily requests&#10;• Reduced page load time by 40% through lazy loading&#10;• Collaborated with a team of 5 to deliver features on time" oninput="updatePreview()" rows="5"></textarea>
+          </div>
+          <button class="btn-ai-suggest" onclick="suggestActionVerbs()">✨ Suggest Action Verbs</button>
+        </div>
+      </div>
+      <!-- Step 3: Projects -->
+      <div class="resume-step" id="rStep3" style="display:none">
+        <div class="resume-form">
+          <div class="form-group"><label>Project 1 — Name</label><input id="r-proj1name" placeholder="E-Commerce Platform" oninput="updatePreview()"></div>
+          <div class="form-group"><label>Tech Stack</label><input id="r-proj1tech" placeholder="React, Node.js, MongoDB, Stripe API" oninput="updatePreview()"></div>
+          <div class="form-group"><label>Description</label><textarea id="r-proj1desc" placeholder="• Built a full-stack e-commerce platform with 50+ product listings&#10;• Integrated Stripe for secure payment processing" oninput="updatePreview()" rows="3"></textarea></div>
+          <hr style="border-color:var(--border-glass);margin:16px 0;">
+          <div class="form-group"><label>Project 2 — Name</label><input id="r-proj2name" placeholder="ML-Powered Chatbot" oninput="updatePreview()"></div>
+          <div class="form-group"><label>Tech Stack</label><input id="r-proj2tech" placeholder="Python, TensorFlow, Flask, Docker" oninput="updatePreview()"></div>
+          <div class="form-group"><label>Description</label><textarea id="r-proj2desc" placeholder="• Trained an NLP model achieving 92% accuracy&#10;• Deployed using Docker on AWS EC2" oninput="updatePreview()" rows="3"></textarea></div>
+        </div>
+      </div>
+      <!-- Step 4: Skills -->
+      <div class="resume-step" id="rStep4" style="display:none">
+        <div class="resume-form">
+          <div class="form-group">
+            <label>Technical Skills <span class="ai-hint">💡 Add role-relevant keywords</span></label>
+            <textarea id="r-techskills" placeholder="JavaScript, TypeScript, Python, React, Node.js, PostgreSQL, Docker, Git, AWS..." oninput="updatePreview()" rows="3"></textarea>
+          </div>
+          <div class="form-group"><label>Soft Skills</label><textarea id="r-softskills" placeholder="Leadership, Communication, Problem Solving, Agile, Team Collaboration..." oninput="updatePreview()" rows="2"></textarea></div>
+          <div class="form-group"><label>Certifications</label><textarea id="r-certs" placeholder="AWS Certified Solutions Architect, Google Cloud Professional..." oninput="updatePreview()" rows="2"></textarea></div>
+          <div class="form-group"><label>Languages</label><input id="r-languages" placeholder="English (Fluent), Spanish (Intermediate)..." oninput="updatePreview()"></div>
+        </div>
+      </div>
+      <div class="resume-step-nav">
+        <button class="btn-secondary" id="prevStepBtn" onclick="changeStep(-1)" style="display:none">← Previous</button>
+        <button class="btn-primary" id="nextStepBtn" onclick="changeStep(1)">Next Step →</button>
+      </div>
+    </div>
+
+    <!-- Live Preview Column -->
+    <div class="resume-preview-col">
+      <div class="preview-toolbar">
+        <span class="preview-title">📄 Live Preview</span>
+        <div class="preview-actions">
+          <button class="btn-ai-analyze" onclick="runAIAnalysis()">🤖 AI Analysis</button>
+          <button class="btn-download" onclick="downloadResume()">⬇ Download PDF</button>
+        </div>
+      </div>
+      <div class="resume-preview" id="resumePreview">
+        <div style="text-align:center;color:#aaa;padding-top:200px;">
+          <p style="font-size:1.2rem;">Start filling in your details<br>to see the live preview ✨</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Suggestions Panel -->
+  <div class="ai-panel" id="aiPanel" style="display:none;">
+    <div class="ai-panel-header">
+      <h3>🤖 AI Resume Analysis</h3>
+      <button class="ai-panel-close" onclick="closeAIPanel()">✕</button>
+    </div>
+    <div class="ai-panel-body">
+      <!-- ATS Score -->
+      <div class="ai-score-section">
+        <div class="ats-score-ring" id="atsScoreRing">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8"/>
+            <circle cx="60" cy="60" r="52" fill="none" stroke="url(#scoreGrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="327" id="scoreCircle" style="transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset 1.5s ease;"/>
+            <defs><linearGradient id="scoreGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs>
+          </svg>
+          <div class="ats-score-num" id="atsScoreNum">0</div>
+        </div>
+        <div class="ats-score-info">
+          <h4>ATS Compatibility Score</h4>
+          <p id="atsScoreLabel">Fill in your resume to get scored</p>
+        </div>
+      </div>
+
+      <!-- Suggestions Grid -->
+      <div class="ai-suggestions-grid">
+        <div class="ai-suggestion-card" id="keywordCard">
+          <h4>🔑 Keyword Optimization</h4>
+          <div id="keywordContent"><p class="ai-placeholder">Select a target role and fill your resume</p></div>
+        </div>
+        <div class="ai-suggestion-card" id="actionVerbCard">
+          <h4>💪 Action Verbs</h4>
+          <div id="actionVerbContent"><p class="ai-placeholder">Add experience descriptions to get suggestions</p></div>
+        </div>
+        <div class="ai-suggestion-card" id="achievementCard">
+          <h4>📈 Quantifiable Achievements</h4>
+          <div id="achievementContent"><p class="ai-placeholder">Describe your impact with numbers</p></div>
+        </div>
+        <div class="ai-suggestion-card" id="improvementCard">
+          <h4>✅ Improvement Tips</h4>
+          <div id="improvementContent"><p class="ai-placeholder">Complete more sections for personalized tips</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Verbs Modal -->
+  <div class="modal-overlay" id="verbModal" style="display:none;" onclick="if(event.target===this)closeVerbModal()">
+    <div class="modal-content glass-card">
+      <h3 style="margin-bottom:16px;">✨ Recommended Action Verbs</h3>
+      <p style="color:var(--text-secondary);font-size:0.88rem;margin-bottom:20px;">Click any verb to copy it. Use these to start your bullet points for stronger impact.</p>
+      <div class="verb-categories" id="verbCategories"></div>
+      <button class="btn-secondary" onclick="closeVerbModal()" style="margin-top:20px;width:100%;">Close</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Concepts ═══ -->
+<section class="section" id="sec-concepts">
+  <div class="section-header fade-up">
+    <h2>Concept Revision Hub</h2>
+    <p>Master essential topics with interactive flashcards. Click a card to reveal the answer.</p>
+  </div>
+  <div class="concepts-layout">
+    <div class="topic-grid" id="topicGrid"></div>
+    <div class="flashcard-container">
+      <div class="flashcard" id="flashcard" onclick="flipCard()">
+        <div class="flashcard-face flashcard-front">
+          <h3 id="cardQuestion">Select a topic to start</h3>
+          <p id="cardHint" style="color:var(--text-muted);font-size:0.85rem;margin-top:8px;">👆 Pick a topic above</p>
+        </div>
+        <div class="flashcard-face flashcard-back">
+          <h3>Answer</h3>
+          <p id="cardAnswer"></p>
+        </div>
+      </div>
+    </div>
+    <div class="card-nav">
+      <button onclick="prevCard()">← Previous</button>
+      <button onclick="nextCard()">Next →</button>
+    </div>
+    <div class="card-counter" id="cardCounter"></div>
+  </div>
+</section>
+
+<!-- ═══ Mock Interview ═══ -->
+<section class="section" id="sec-interview">
+  <div class="section-header fade-up">
+    <h2>AI Mock Interview</h2>
+    <p>Configure your interview, practice with AI-generated questions, and get detailed feedback with ideal answers.</p>
+  </div>
+  <div class="interview-layout">
+    <!-- Setup Panel -->
+    <div class="interview-setup" id="interviewSetup">
+      <div class="setup-group">
+        <label class="setup-label">🎯 Target Role</label>
+        <div class="role-grid" id="roleGrid"></div>
+      </div>
+      <div class="setup-row">
+        <div class="setup-group">
+          <label class="setup-label">📊 Experience Level</label>
+          <div class="level-options" id="levelOptions">
+            <button class="level-chip" data-level="junior" onclick="selectLevel(this)">Junior (0-2 yrs)</button>
+            <button class="level-chip" data-level="mid" onclick="selectLevel(this)">Mid (2-5 yrs)</button>
+            <button class="level-chip" data-level="senior" onclick="selectLevel(this)">Senior (5+ yrs)</button>
+          </div>
+        </div>
+        <div class="setup-group">
+          <label class="setup-label">📂 Question Domain</label>
+          <div class="domain-options" id="domainOptions">
+            <button class="domain-chip active" data-domain="mixed" onclick="selectDomain(this)">Mixed</button>
+            <button class="domain-chip" data-domain="technical" onclick="selectDomain(this)">Technical</button>
+            <button class="domain-chip" data-domain="behavioral" onclick="selectDomain(this)">Behavioral</button>
+            <button class="domain-chip" data-domain="system-design" onclick="selectDomain(this)">System Design</button>
+          </div>
+        </div>
+      </div>
+      <button class="btn-primary" id="startInterviewBtn" onclick="startInterview()" disabled>Select a Role to Begin</button>
+    </div>
+
+    <!-- Interview Active -->
+    <div id="interviewChat" style="display:none">
+      <div class="interview-topbar">
+        <h3 id="interviewRole"></h3>
+        <div class="interview-topbar-info">
+          <span class="interview-badge" id="interviewLevelBadge"></span>
+          <span class="interview-badge" id="interviewDomainBadge"></span>
+          <span class="interview-counter" id="interviewCounter">Q1/6</span>
+        </div>
+        <button class="btn-secondary" onclick="endInterview()" style="padding:8px 20px;font-size:0.85rem;">End Interview</button>
+      </div>
+
+      <div class="interview-body">
+        <!-- Chat Column -->
+        <div class="chat-col">
+          <div class="chat-area" id="chatArea"></div>
+          <div class="chat-input-row">
+            <input type="text" id="chatInput" placeholder="Type your answer..." onkeydown="if(event.key==='Enter')sendAnswer()">
+            <button onclick="sendAnswer()">Send</button>
+          </div>
+        </div>
+        <!-- Feedback Panel -->
+        <div class="feedback-panel" id="feedbackPanel">
+          <div class="fb-placeholder" id="fbPlaceholder">
+            <div style="font-size:2rem;margin-bottom:12px;">💡</div>
+            <p>Answer a question to see AI feedback, the ideal answer, and evaluation criteria here.</p>
+          </div>
+          <div id="fbContent" style="display:none">
+            <div class="fb-score-row" id="fbScoreRow"></div>
+            <div class="fb-section" id="fbFeedback"></div>
+            <div class="fb-section" id="fbIdealAnswer"></div>
+            <div class="fb-section" id="fbCriteria"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Dashboard ═══ -->
+<section class="section" id="sec-dashboard">
+  <div class="section-header fade-up">
+    <h2>Your Progress Dashboard</h2>
+    <p>Track your preparation journey and stay motivated.</p>
+  </div>
+  <div class="dash-grid">
+    <div class="dash-card fade-up">
+      <h3>🔥 Current Streak</h3>
+      <div class="streak-num" id="streakNum">0</div>
+      <p style="color:var(--text-secondary);font-size:0.88rem;">days in a row</p>
+    </div>
+    <div class="dash-card fade-up">
+      <h3>📄 Resume Status</h3>
+      <p style="color:var(--text-secondary);font-size:0.92rem;" id="resumeStatus">Not started yet</p>
+      <div class="progress-bar"><div class="progress-fill" id="resumeProgress" style="width:0%"></div></div>
+      <div class="progress-label"><span>Completion</span><span id="resumePercent">0%</span></div>
+    </div>
+    <div class="dash-card fade-up">
+      <h3>🧠 Concepts Mastered</h3>
+      <p style="color:var(--text-secondary);font-size:0.92rem;"><span id="conceptsDone">0</span> / <span id="conceptsTotal">0</span> cards reviewed</p>
+      <div class="progress-bar"><div class="progress-fill" id="conceptsProgress" style="width:0%"></div></div>
+      <div class="progress-label"><span>Progress</span><span id="conceptsPercent">0%</span></div>
+    </div>
+    <div class="dash-card fade-up">
+      <h3>🎤 Mock Interviews</h3>
+      <p style="color:var(--text-secondary);font-size:0.92rem;"><span id="interviewsDone">0</span> sessions completed</p>
+      <div class="progress-bar"><div class="progress-fill" id="interviewsProgress" style="width:0%;background:var(--gradient-2)"></div></div>
+    </div>
+    <div class="dash-card fade-up" style="grid-column: span 2;">
+      <h3>💡 Preparation Tips</h3>
+      <ul class="tip-list">
+        <li>Practice at least 2 mock interviews per week for best results</li>
+        <li>Review flashcards daily — spaced repetition boosts retention by 200%</li>
+        <li>Tailor your resume for each job application using relevant keywords</li>
+        <li>Focus on STAR method (Situation, Task, Action, Result) for behavioral questions</li>
+        <li>Record yourself answering questions to improve clarity and confidence</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Footer ═══ -->
+<footer class="footer">
+  <p>© 2026 PrepAI — Built with ⚡ to help you ace every interview.</p>
+</footer>
+
+<script src="interview-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
