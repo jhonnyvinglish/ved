@@ -1,0 +1,32 @@
+const express = require("express");
+const Groq = require("groq-sdk");
+
+const app = express();
+app.use(express.json());
+
+// Initialize Groq client with your API key
+const client = new Groq({
+  apiKey: process.env.GROQ_API_KEY, // store your key in .env
+});
+
+// Example route to call Groq
+app.post("/chat", async (req, res) => {
+  try {
+    const { message } = req.body;
+
+    const response = await client.chat.completions.create({
+      model: "llama3-8b-8192", // choose a Groq model
+      messages: [{ role: "user", content: message }],
+    });
+
+    res.json({ reply: response.choices[0].message.content });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Groq API error");
+  }
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`);
+});

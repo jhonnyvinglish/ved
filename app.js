@@ -2,15 +2,21 @@
 //  PrepAI — Application Logic
 // ═══════════════════════════════════════════
 
-// ── Navigation ──
+// ── Navigation & Profile ──
 let currentSection = 'home';
+let userProfile = null;
 
 function showSection(name) {
+  const section = document.getElementById('sec-' + name);
+  if (!section) return;
+
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.getElementById('sec-' + name).classList.add('active');
+  section.classList.add('active');
+  
   document.querySelectorAll('.nav-links a').forEach(a => {
     a.classList.toggle('active', a.dataset.section === name);
   });
+  
   currentSection = name;
   window.scrollTo({ top: 0, behavior: 'smooth' });
   document.getElementById('navLinks').classList.remove('open');
@@ -26,9 +32,288 @@ function showSection(name) {
   if (name === 'home') animateCounters();
 }
 
+// ── Onboarding & Profile ──
+let authMode = 'signup';
+let currentUser = null;
+
+function toggleProfileModal() {
+  document.getElementById('authModal').classList.toggle('active');
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const isSignup = mode === 'signup';
+  
+  document.getElementById('authTitle').textContent = isSignup ? 'Create Your Account' : 'Welcome Back';
+  document.getElementById('authDesc').textContent = isSignup ? 'Join 10,000+ candidates acing their interviews.' : 'Login to continue your preparation.';
+  document.getElementById('authMainBtn').textContent = isSignup ? 'Continue 🚀' : 'Login 🔐';
+  document.getElementById('authFooter').innerHTML = isSignup ? 
+    (isSignup ? 'Already have an account? <a href="#" onclick="setAuthMode(\'login\')">Login</a>' : 'New to PrepAI? <a href="#" onclick="setAuthMode(\'signup\')">Sign Up</a>') : 
+    (isSignup ? 'Already have an account? <a href="#" onclick="setAuthMode(\'login\')">Login</a>' : 'New to PrepAI? <a href="#" onclick="setAuthMode(\'signup\')">Sign Up</a>');
+  
+  // Fixed footer logic
+  document.getElementById('authFooter').innerHTML = isSignup ? 
+    'Already have an account? <a href="#" onclick="setAuthMode(\'login\')">Login</a>' : 
+    'New to PrepAI? <a href="#" onclick="setAuthMode(\'signup\')">Sign Up</a>';
+
+  document.getElementById('tabSignup').classList.toggle('active', isSignup);
+  document.getElementById('tabLogin').classList.toggle('active', !isSignup);
+  
+  document.getElementById('authStep1').style.display = 'block';
+  document.getElementById('authStep2').style.display = 'none';
+}
+
+function handleAuth() {
+  const email = document.getElementById('a-email').value.trim();
+  const password = document.getElementById('a-password').value.trim();
+
+  if (!email || !password) { alert('Please enter both email and password'); return; }
+  if (!email.includes('@')) { alert('Please enter a valid email (e.g. name@gmail.com)'); return; }
+
+  if (authMode === 'login') {
+    const saved = localStorage.getItem('prepai_user_' + email);
+    if (saved) {
+      const user = JSON.parse(saved);
+      if (user.password === password) {
+        currentUser = user;
+        userProfile = user.profile;
+        localStorage.setItem('prepai_logged_in_as', email);
+        loginSuccess();
+      } else {
+        alert('Incorrect password');
+      }
+    } else {
+      alert('User not found. Please sign up.');
+    }
+  } else {
+    document.getElementById('authStep1').style.display = 'none';
+    document.getElementById('authStep2').style.display = 'block';
+    document.getElementById('authTitle').textContent = 'Complete Your Profile';
+  }
+}
+
+function completeOnboarding() {
+  const name = document.getElementById('p-name').value.trim();
+  const role = document.getElementById('p-role').value;
+  const exp = document.getElementById('p-experience').value;
+
+  if (!name) { alert('Please enter your name'); return; }
+
+  const email = document.getElementById('a-email').value.trim();
+  const password = document.getElementById('a-password').value.trim();
+
+  userProfile = { name, role, exp };
+  currentUser = { email, password, profile: userProfile };
+  
+  localStorage.setItem('prepai_user_' + email, JSON.stringify(currentUser));
+  localStorage.setItem('prepai_logged_in_as', email);
+  
+  loginSuccess();
+}
+
+function loginSuccess() {
+  // ⚠️ Always clear ALL fields first to prevent previous user's data leaking
+  clearAllFormFields();
+
+  updateUIFromProfile();
+  syncProfileWithApp();
+  document.getElementById('authModal').classList.remove('active');
+  
+  // Show logout button in sidebar
+  document.getElementById('navLogoutBtn').style.display = 'flex';
+  syncSidebarProfile();
+  
+  showSection('dashboard');
+  
+  const toast = document.createElement('div');
+  toast.className = 'toast fade-up visible';
+  toast.innerHTML = `Welcome, ${userProfile.name}! 🚀`;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+// ── Shared field-clearing helper (used by both login and logout) ──
+function clearAllFormFields() {
+  const fieldIds = [
+    'r-name','r-email','r-phone','r-linkedin','r-github','r-summary',
+    'r-degree','r-university','r-year','r-gpa','r-coursework',
+    'r-jobtitle','r-company','r-duration','r-jobdesc',
+    'r-proj1name','r-proj1tech','r-proj1desc',
+    'r-proj2name','r-proj2tech','r-proj2desc',
+    'r-techskills','r-softskills','r-certs','r-languages',
+    'a-email','a-password','p-name'
+  ];
+  fieldIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  // Reset resume preview
+  const preview = document.getElementById('resumePreview');
+  if (preview) preview.innerHTML = '<div style="text-align:center;color:#aaa;padding-top:200px;"><p style="font-size:1.2rem;">Start filling in your details<br>to see the live preview ✨</p></div>';
+}
+
+function logout() {
+  if (!confirm('Are you sure you want to logout?')) return;
+
+  // 1. Clear session (keep account data for next login)
+  localStorage.removeItem('prepai_logged_in_as');
+
+  // 2. Reset all in-memory state
+  currentUser = null;
+  userProfile = null;
+
+  // 3. Clear all fields using shared helper
+  clearAllFormFields();
+
+
+  // 5. Reset sidebar UI
+  document.getElementById('navUserName').textContent = 'Sign Up / Login';
+  document.getElementById('navLogoutBtn').style.display = 'none';
+  syncSidebarProfile();
+  // Close sidebar if open
+  const sb = document.getElementById('sidebar');
+  if (sb) sb.classList.remove('open');
+  const ov = document.getElementById('sidebarOverlay');
+  if (ov) ov.classList.remove('active');
+
+  // 6. Reset dashboard UI
+  const dashName = document.getElementById('dashUserName');
+  if (dashName) dashName.textContent = 'Candidate';
+  const dashRole = document.getElementById('dashUserRole');
+  if (dashRole) dashRole.textContent = 'Full Stack';
+
+  // 7. Go to home and show login modal
+  showSection('home');
+  setTimeout(() => {
+    setAuthMode('login');
+    document.getElementById('authModal').classList.add('active');
+  }, 400);
+
+  // Toast
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = 'You have been logged out.';
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+function updateUIFromProfile() {
+  if (!userProfile) return;
+  document.getElementById('navUserName').textContent = userProfile.name.split(' ')[0];
+  
+  const dName = document.getElementById('dashUserName');
+  if (dName) dName.textContent = userProfile.name.split(' ')[0];
+  
+  const dRole = document.getElementById('dashUserRole');
+  if (dRole) dRole.textContent = userProfile.role;
+}
+
+function syncProfileWithApp() {
+  if (!userProfile) return;
+
+  // Always overwrite fields with the current user's profile (force = no guard)
+  const rName = document.getElementById('r-name');
+  if (rName) rName.value = userProfile.name;
+  
+  const rJob = document.getElementById('r-jobtitle');
+  if (rJob) rJob.value = userProfile.role;
+
+  // Auto-fill Interview
+  const roleNames = Object.keys(interviewDB);
+  const idx = roleNames.indexOf(userProfile.role);
+  if (idx !== -1) {
+    selectedRole = idx;
+    document.querySelectorAll('.role-card').forEach((c, i) => {
+      c.classList.toggle('selected', i === idx);
+    });
+  }
+  selectedLevel = userProfile.exp;
+  document.querySelectorAll('.level-chip').forEach(c => {
+    c.classList.toggle('active', c.dataset.level === userProfile.exp);
+  });
+  updateStartBtn();
+}
+
 function toggleMenu() {
   document.getElementById('navLinks').classList.toggle('open');
 }
+
+// ── Sidebar Toggle ──
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  const isOpen = sidebar.classList.contains('open');
+
+  if (isOpen) {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('active');
+  } else {
+    sidebar.classList.add('open');
+    overlay.classList.add('active');
+    syncSidebarProfile();
+  }
+}
+
+function syncSidebarProfile() {
+  const profile = userProfile;
+  const avatar = document.getElementById('sidebarAvatar');
+  const avatarTrigger = document.getElementById('sidebarAvatarText');
+  const nameEl = document.getElementById('sidebarUserName');
+  const emailEl = document.getElementById('sidebarUserEmail');
+
+  if (profile && profile.name) {
+    const initials = profile.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    avatar.textContent = initials;
+    avatarTrigger.textContent = initials;
+    nameEl.textContent = profile.name;
+    emailEl.textContent = profile.email || 'No email';
+  } else {
+    avatar.textContent = '?';
+    avatarTrigger.textContent = '?';
+    nameEl.textContent = 'Guest';
+    emailEl.textContent = 'Not signed in';
+  }
+}
+
+// ── Theme Toggle ──
+function toggleTheme() {
+  const root = document.documentElement;
+  const btn = document.getElementById('themeToggleBtn');
+  const isLight = root.getAttribute('data-theme') === 'light';
+
+  if (isLight) {
+    root.removeAttribute('data-theme');
+    btn.textContent = '🌙';
+    localStorage.setItem('prepai_theme', 'dark');
+  } else {
+    root.setAttribute('data-theme', 'light');
+    btn.textContent = '☀️';
+    localStorage.setItem('prepai_theme', 'light');
+  }
+
+  // Sync sidebar theme text
+  const sidebarIcon = document.getElementById('sidebarThemeIcon');
+  const sidebarText = document.getElementById('sidebarThemeText');
+  if (sidebarIcon && sidebarText) {
+    const nowLight = root.getAttribute('data-theme') === 'light';
+    sidebarIcon.textContent = nowLight ? '☀️' : '🌙';
+    sidebarText.textContent = nowLight ? 'Light Mode' : 'Dark Mode';
+  }
+}
+
+// Apply saved theme on load
+(function initTheme() {
+  const saved = localStorage.getItem('prepai_theme');
+  if (saved === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light');
+    const btn = document.getElementById('themeToggleBtn');
+    if (btn) btn.textContent = '☀️';
+    const sIcon = document.getElementById('sidebarThemeIcon');
+    const sText = document.getElementById('sidebarThemeText');
+    if (sIcon) sIcon.textContent = '☀️';
+    if (sText) sText.textContent = 'Light Mode';
+  }
+})();
 
 // Navbar scroll effect
 window.addEventListener('scroll', () => {
@@ -335,98 +620,112 @@ function downloadResume() {
 }
 
 // ═══════════════════════════════════════════
-//  Concept Revision — Flashcards
+//  Study Concepts & Topic Preparation
 // ═══════════════════════════════════════════
-const conceptData = {
-  'Data Structures': [
-    { q: 'What is the time complexity of searching in a balanced BST?', a: 'O(log n) — A balanced BST halves the search space at each step, similar to binary search.' },
-    { q: 'What is the difference between a Stack and a Queue?', a: 'Stack follows LIFO (Last In, First Out) — think of a stack of plates. Queue follows FIFO (First In, First Out) — think of a line at a store.' },
-    { q: 'What is a Hash Table?', a: 'A data structure that maps keys to values using a hash function. Average O(1) for insert, delete, and lookup. Collisions handled via chaining or open addressing.' },
-    { q: 'What is a Linked List vs Array?', a: 'Arrays have O(1) access but O(n) insertion. Linked Lists have O(n) access but O(1) insertion at head. Arrays are cache-friendly; linked lists are not.' },
-    { q: 'Explain a Heap data structure.', a: 'A complete binary tree where parent is greater (max-heap) or smaller (min-heap) than children. Used in priority queues. Insert and extract in O(log n).' },
-  ],
-  'Algorithms': [
-    { q: 'What is Dynamic Programming?', a: 'A technique for solving problems by breaking them into overlapping subproblems and storing results (memoization or tabulation) to avoid redundant computation.' },
-    { q: 'Explain the difference between BFS and DFS.', a: 'BFS explores level by level using a queue — good for shortest path. DFS goes deep first using a stack/recursion — good for topological sort, cycle detection.' },
-    { q: 'What is the time complexity of Merge Sort?', a: 'O(n log n) in all cases. It divides the array in half (log n levels) and merges n elements at each level. Space: O(n).' },
-    { q: 'What is a Greedy Algorithm?', a: 'Makes the locally optimal choice at each step hoping to find the global optimum. Works for problems with greedy-choice property and optimal substructure.' },
-    { q: 'Explain Big O, Big Omega, and Big Theta.', a: 'Big O: upper bound (worst case). Big Omega: lower bound (best case). Big Theta: tight bound (average/exact growth rate).' },
-  ],
-  'System Design': [
-    { q: 'What is CAP Theorem?', a: 'In a distributed system, you can only guarantee 2 of 3: Consistency (all nodes see same data), Availability (every request gets a response), Partition Tolerance (works despite network failures).' },
-    { q: 'What is Load Balancing?', a: 'Distributing incoming traffic across multiple servers. Strategies: Round Robin, Least Connections, IP Hash. Tools: Nginx, HAProxy, AWS ELB.' },
-    { q: 'Explain Database Sharding.', a: 'Splitting a large database into smaller, faster pieces (shards) across servers. Each shard holds a subset of data. Improves scalability but adds complexity.' },
-    { q: 'What is a CDN?', a: 'Content Delivery Network — geographically distributed servers that cache content close to users. Reduces latency and server load. Examples: Cloudflare, Akamai.' },
-    { q: 'What is the difference between SQL and NoSQL?', a: 'SQL: structured, relational, ACID compliant (PostgreSQL, MySQL). NoSQL: flexible schema, horizontal scaling, eventual consistency (MongoDB, Cassandra, Redis).' },
-  ],
-  'OOP Concepts': [
-    { q: 'What are the 4 pillars of OOP?', a: 'Encapsulation (bundling data + methods), Abstraction (hiding complexity), Inheritance (reusing parent class), Polymorphism (same interface, different behavior).' },
-    { q: 'What is the SOLID principle?', a: 'S: Single Responsibility, O: Open/Closed, L: Liskov Substitution, I: Interface Segregation, D: Dependency Inversion. Guides maintainable OOP design.' },
-    { q: 'What is the difference between Abstract Class and Interface?', a: 'Abstract class can have implemented methods and state. Interface defines a contract with no implementation (in classic OOP). Use interfaces for "can-do", abstract for "is-a".' },
-    { q: 'Explain Polymorphism with an example.', a: 'A method behaves differently based on the object. E.g., shape.area() — Circle calculates πr², Rectangle calculates l×w. Same method name, different implementations.' },
-  ],
-  'Web Development': [
-    { q: 'What is the difference between REST and GraphQL?', a: 'REST: multiple endpoints, fixed data structure, over/under-fetching. GraphQL: single endpoint, client specifies exact data needed, reduces network calls.' },
-    { q: 'What is CORS?', a: 'Cross-Origin Resource Sharing — a browser security mechanism that restricts web pages from making requests to a different domain unless the server explicitly allows it via headers.' },
-    { q: 'Explain the Virtual DOM.', a: 'A lightweight copy of the real DOM kept in memory. When state changes, a new virtual DOM is created, diffed with the old one, and only changed nodes are updated in the real DOM.' },
-    { q: 'What is JWT?', a: 'JSON Web Token — a compact, URL-safe token for securely transmitting information. Contains Header, Payload, Signature. Used for stateless authentication.' },
-  ],
-  'Behavioral': [
-    { q: 'Tell me about a time you faced a conflict in a team.', a: 'Use STAR: Situation (describe context), Task (your responsibility), Action (what you did to resolve), Result (positive outcome). Be specific and honest.' },
-    { q: 'Why should we hire you?', a: 'Connect your skills to their needs. Highlight: 1) Relevant experience, 2) Unique strengths, 3) Cultural fit, 4) Passion for the role. Be confident but authentic.' },
-    { q: 'Describe a challenging project you completed.', a: 'Use STAR method. Emphasize: the technical challenge, your approach to solving it, collaboration involved, and measurable impact of the result.' },
-  ]
-};
-
-let currentTopic = null;
-let currentCardIndex = 0;
+let selectedStudyRole = null;
+let studyCardIndex = 0;
+let studyCardData = [];
+let studyProgress = {}; // { 'roleName-topicName': true }
 let reviewedCards = new Set();
 
 function initConcepts() {
-  const grid = document.getElementById('topicGrid');
+  const grid = document.getElementById('studyRoleGrid');
   grid.innerHTML = '';
-  Object.keys(conceptData).forEach(topic => {
-    const chip = document.createElement('div');
-    chip.className = 'topic-chip';
-    chip.textContent = topic;
-    chip.onclick = () => selectTopic(topic);
-    grid.appendChild(chip);
+  Object.entries(studyPaths).forEach(([name, data]) => {
+    const card = document.createElement('div');
+    card.className = 'study-role-card';
+    card.innerHTML = `<div class="sr-icon">${data.icon}</div><div class="sr-name">${name}</div>`;
+    card.onclick = () => {
+      selectedStudyRole = name;
+      document.querySelectorAll('.study-role-card').forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+      renderStudyPath(name);
+    };
+    grid.appendChild(card);
   });
 }
 
-function selectTopic(topic) {
-  currentTopic = topic;
-  currentCardIndex = 0;
-  document.querySelectorAll('.topic-chip').forEach(c => c.classList.toggle('active', c.textContent === topic));
-  showCard();
+function renderStudyPath(roleName) {
+  const role = studyPaths[roleName];
+  if (!role) return;
+  document.getElementById('studyPlaceholder').style.display = 'none';
+  const container = document.getElementById('studyPath');
+  container.style.display = 'block';
+
+  let html = '';
+  role.path.forEach((level, li) => {
+    const levelClass = level.level.toLowerCase();
+    html += `<div class="path-level">`;
+    html += `<div class="level-header">
+      <span class="level-badge ${levelClass}">${level.level}</span>
+      <h3>${level.level} Topics</h3>
+      <span class="level-count">${level.topics.length} topic${level.topics.length > 1 ? 's' : ''}</span>
+    </div>`;
+    html += `<div class="topics-grid">`;
+    level.topics.forEach((topic, ti) => {
+      const key = roleName + '-' + topic.name;
+      const done = studyProgress[key] || false;
+      const pct = done ? 100 : 0;
+      html += `<div class="topic-card" onclick="openStudyCards('${roleName}',${li},${ti})">
+        <div class="topic-card-header">
+          <span class="topic-card-icon">${topic.icon}</span>
+          <span class="topic-card-name">${topic.name}</span>
+        </div>
+        <div class="topic-card-desc">${topic.desc}</div>
+        <div class="topic-card-footer">
+          <span class="topic-card-count">📇 ${topic.cards.length} flashcards</span>
+          <span class="topic-card-btn">${done ? '✅ Reviewed' : '📖 Study'}</span>
+        </div>
+        <div class="topic-card-progress"><div class="topic-card-progress-fill" style="width:${pct}%"></div></div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+  container.innerHTML = html;
 }
 
-function showCard() {
-  if (!currentTopic) return;
-  const cards = conceptData[currentTopic];
-  const card = cards[currentCardIndex];
-  document.getElementById('cardQuestion').textContent = card.q;
-  document.getElementById('cardHint').textContent = '🔄 Click to reveal answer';
-  document.getElementById('cardAnswer').textContent = card.a;
-  document.getElementById('flashcard').classList.remove('flipped');
-  document.getElementById('cardCounter').textContent = `Card ${currentCardIndex + 1} of ${cards.length}`;
-  reviewedCards.add(currentTopic + '-' + currentCardIndex);
+function openStudyCards(roleName, levelIdx, topicIdx) {
+  const topic = studyPaths[roleName].path[levelIdx].topics[topicIdx];
+  studyCardData = topic.cards;
+  studyCardIndex = 0;
+
+  document.getElementById('studyCardTitle').textContent = topic.icon + ' ' + topic.name;
+  document.getElementById('studyCardDesc').textContent = topic.desc;
+  document.getElementById('studyCardModal').style.display = 'flex';
+  showStudyCard();
+
+  // Mark as reviewed
+  const key = roleName + '-' + topic.name;
+  studyProgress[key] = true;
+  reviewedCards.add(key);
+  renderStudyPath(roleName);
 }
 
-function flipCard() { if (currentTopic) document.getElementById('flashcard').classList.toggle('flipped'); }
-
-function nextCard() {
-  if (!currentTopic) return;
-  currentCardIndex = (currentCardIndex + 1) % conceptData[currentTopic].length;
-  showCard();
+function showStudyCard() {
+  if (!studyCardData.length) return;
+  const card = studyCardData[studyCardIndex];
+  document.getElementById('studyCardQ').textContent = card.q;
+  document.getElementById('studyCardA').textContent = card.a;
+  document.getElementById('studyFlashcard').classList.remove('flipped');
+  document.getElementById('studyCardCounter').textContent = `Card ${studyCardIndex + 1} of ${studyCardData.length}`;
 }
 
-function prevCard() {
-  if (!currentTopic) return;
-  const len = conceptData[currentTopic].length;
-  currentCardIndex = (currentCardIndex - 1 + len) % len;
-  showCard();
+function flipStudyCard() { document.getElementById('studyFlashcard').classList.toggle('flipped'); }
+
+function nextStudyCard() {
+  if (!studyCardData.length) return;
+  studyCardIndex = (studyCardIndex + 1) % studyCardData.length;
+  showStudyCard();
 }
+
+function prevStudyCard() {
+  if (!studyCardData.length) return;
+  studyCardIndex = (studyCardIndex - 1 + studyCardData.length) % studyCardData.length;
+  showStudyCard();
+}
+
+function closeStudyCards() { document.getElementById('studyCardModal').style.display = 'none'; }
+
 
 // ═══════════════════════════════════════════
 //  Mock Interview — Enhanced
@@ -437,6 +736,110 @@ let selectedDomain = 'mixed';
 let interviewQIndex = 0;
 let interviewCount = 0;
 let currentQuestions = [];
+let sessionScores = [];
+let performanceHistory = []; // Array of { date, role, score, strengths, weaknesses }
+let voiceMode = false;
+let isListening = false;
+let recognition = null;
+
+// Initialize Speech Recognition
+function initSpeechRecognition() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  const r = new SR();
+  r.continuous = false;
+  r.interimResults = true;
+  r.lang = 'en-US';
+
+  r.onstart = () => {
+    isListening = true;
+    document.getElementById('micBtn').classList.add('listening');
+    document.getElementById('micIcon').textContent = '🔴';
+    document.getElementById('micStatus').style.display = 'flex';
+    document.getElementById('micStatusText').textContent = 'Listening...';
+  };
+
+  r.onresult = (e) => {
+    let interim = '', final = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) final += e.results[i][0].transcript;
+      else interim += e.results[i][0].transcript;
+    }
+    document.getElementById('chatInput').value = final || interim;
+    document.getElementById('micStatusText').textContent = interim ? 'Hearing: ' + interim.slice(0, 40) + '...' : 'Processing...';
+  };
+
+  r.onend = () => {
+    isListening = false;
+    document.getElementById('micBtn').classList.remove('listening');
+    document.getElementById('micIcon').textContent = '🎤';
+    document.getElementById('micStatus').style.display = 'none';
+    // Auto-send if we have text
+    const input = document.getElementById('chatInput');
+    if (input.value.trim().length > 5) {
+      setTimeout(() => sendAnswer(), 300);
+    }
+  };
+
+  r.onerror = (e) => {
+    isListening = false;
+    document.getElementById('micBtn').classList.remove('listening');
+    document.getElementById('micIcon').textContent = '🎤';
+    document.getElementById('micStatus').style.display = 'none';
+    if (e.error !== 'no-speech' && e.error !== 'aborted') {
+      console.warn('Speech recognition error:', e.error);
+    }
+  };
+
+  return r;
+}
+
+function toggleMic() {
+  if (!recognition) recognition = initSpeechRecognition();
+  if (!recognition) { alert('Speech recognition is not supported in your browser. Please use Chrome.'); return; }
+
+  if (isListening) {
+    recognition.stop();
+  } else {
+    // Stop any ongoing TTS
+    window.speechSynthesis.cancel();
+    recognition.start();
+  }
+}
+
+function toggleVoiceMode() {
+  voiceMode = !voiceMode;
+  const btn = document.getElementById('voiceToggle');
+  const icon = document.getElementById('voiceIcon');
+  const label = document.getElementById('voiceLabel');
+
+  if (voiceMode) {
+    btn.classList.add('active');
+    icon.textContent = '🔊';
+    label.textContent = 'Voice On';
+  } else {
+    btn.classList.remove('active');
+    icon.textContent = '🔇';
+    label.textContent = 'Voice Off';
+    window.speechSynthesis.cancel();
+  }
+}
+
+function speakText(text) {
+  if (!voiceMode || !window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  // Strip markdown
+  const clean = text.replace(/\*\*(.*?)\*\*/g, '$1').replace(/\n/g, '. ');
+  const utter = new SpeechSynthesisUtterance(clean);
+  utter.rate = 1.0;
+  utter.pitch = 1.0;
+  // Try to pick a good voice
+  const voices = window.speechSynthesis.getVoices();
+  const preferred = voices.find(v => v.name.includes('Google') && v.lang.startsWith('en')) ||
+                    voices.find(v => v.lang.startsWith('en'));
+  if (preferred) utter.voice = preferred;
+  window.speechSynthesis.speak(utter);
+}
 
 function selectLevel(el) {
   document.querySelectorAll('.level-chip').forEach(c => c.classList.remove('active'));
@@ -505,11 +908,13 @@ function startInterview() {
   currentQuestions = generateQuestions();
   if (currentQuestions.length === 0) { alert('No questions available for this combination.'); return; }
   interviewQIndex = 0;
+  sessionScores = [];
 
   const roleName = Object.keys(interviewDB)[selectedRole];
   const role = interviewDB[roleName];
   document.getElementById('interviewSetup').style.display = 'none';
   document.getElementById('interviewChat').style.display = 'block';
+  document.getElementById('sessionSummary').style.display = 'none';
   document.getElementById('interviewRole').textContent = role.icon + ' ' + roleName;
   document.getElementById('interviewLevelBadge').textContent = selectedLevel.charAt(0).toUpperCase() + selectedLevel.slice(1);
   document.getElementById('interviewDomainBadge').textContent = selectedDomain.charAt(0).toUpperCase() + selectedDomain.slice(1);
@@ -522,8 +927,9 @@ function startInterview() {
 
 function askQuestion() {
   if (interviewQIndex >= currentQuestions.length) {
-    addMsg('ai', `🎉 **Interview Complete!** You answered all ${currentQuestions.length} questions.\n\n💡 Review the feedback panel on the right for each question's ideal answer and evaluation.\n\nClick "End Interview" to return.`);
+    addMsg('ai', `🎉 **Interview Complete!** You answered all ${currentQuestions.length} questions.\n\n📊 Generating your performance report...`);
     interviewCount++;
+    setTimeout(() => showSessionSummary(), 1500);
     return;
   }
   document.getElementById('interviewCounter').textContent = `Q${interviewQIndex + 1}/${currentQuestions.length}`;
@@ -570,6 +976,9 @@ function sendAnswer() {
 
     // Update feedback panel
     showFeedbackPanel(text, q, scores);
+
+    // Track session scores
+    sessionScores.push({ question: q.q, scores, criteriaMet: scores.criteriaMet, totalCriteria: q.criteria.length });
 
     interviewQIndex++;
     setTimeout(() => askQuestion(), 1500);
@@ -669,6 +1078,8 @@ function addMsg(type, text) {
   div.innerHTML = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
   document.getElementById('chatArea').appendChild(div);
   scrollChat();
+  // Speak AI messages when voice mode is on
+  if (type === 'ai' && voiceMode) speakText(text);
 }
 
 function scrollChat() {
@@ -678,14 +1089,127 @@ function scrollChat() {
 
 function endInterview() {
   document.getElementById('interviewChat').style.display = 'none';
+  document.getElementById('sessionSummary').style.display = 'none';
   document.getElementById('interviewSetup').style.display = 'block';
   selectedRole = null;
   selectedLevel = null;
+  // Stop voice
+  window.speechSynthesis.cancel();
+  if (isListening && recognition) recognition.stop();
   document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
   document.querySelectorAll('.level-chip').forEach(c => c.classList.remove('active'));
   const btn = document.getElementById('startInterviewBtn');
   btn.disabled = true;
   btn.textContent = 'Select a Role to Begin';
+}
+
+function showSessionSummary() {
+  document.getElementById('interviewChat').style.display = 'none';
+  document.getElementById('sessionSummary').style.display = 'block';
+
+  const roleName = Object.keys(interviewDB)[selectedRole];
+  const n = sessionScores.length;
+  if (n === 0) return;
+
+  // Averages
+  const avgR = Math.round(sessionScores.reduce((s,x) => s + x.scores.relevance, 0) / n);
+  const avgD = Math.round(sessionScores.reduce((s,x) => s + x.scores.depth, 0) / n);
+  const avgC = Math.round(sessionScores.reduce((s,x) => s + x.scores.clarity, 0) / n);
+  const totalCriteria = sessionScores.reduce((s,x) => s + x.totalCriteria, 0);
+  const metCriteria = sessionScores.reduce((s,x) => s + x.criteriaMet.length, 0);
+  const criteriaPct = Math.round((metCriteria / Math.max(totalCriteria, 1)) * 100);
+  const overall = Math.round((avgR + avgD + avgC) / 3);
+
+  // Grade
+  let grade, gradeClass;
+  if (overall >= 8) { grade = 'Excellent'; gradeClass = 'excellent'; }
+  else if (overall >= 6) { grade = 'Good'; gradeClass = 'good'; }
+  else if (overall >= 4) { grade = 'Average'; gradeClass = 'average'; }
+  else { grade = 'Needs Work'; gradeClass = 'poor'; }
+
+  // Meta tags
+  document.getElementById('summaryMeta').innerHTML = `
+    <span class="summary-meta-tag">${roleName}</span>
+    <span class="summary-meta-tag">${selectedLevel.charAt(0).toUpperCase() + selectedLevel.slice(1)} Level</span>
+    <span class="summary-meta-tag">${selectedDomain.charAt(0).toUpperCase() + selectedDomain.slice(1)}</span>
+    <span class="summary-meta-tag">${n} Questions</span>
+  `;
+
+  // Overall score
+  document.getElementById('summaryOverall').innerHTML = `
+    <div class="summary-big-score">${overall}/10</div>
+    <div class="summary-grade ${gradeClass}">${grade} Performance</div>
+    <p>${metCriteria} of ${totalCriteria} evaluation criteria met</p>
+  `;
+
+  // Breakdown bars
+  document.getElementById('summaryBreakdown').innerHTML = `
+    <h4>Score Breakdown</h4>
+    <div class="breakdown-row">
+      <div class="breakdown-label"><span>🎯 Relevance</span><span>${avgR}/10</span></div>
+      <div class="breakdown-bar"><div class="breakdown-bar-fill relevance" style="width:${avgR*10}%"></div></div>
+    </div>
+    <div class="breakdown-row">
+      <div class="breakdown-label"><span>🔍 Depth</span><span>${avgD}/10</span></div>
+      <div class="breakdown-bar"><div class="breakdown-bar-fill depth" style="width:${avgD*10}%"></div></div>
+    </div>
+    <div class="breakdown-row">
+      <div class="breakdown-label"><span>✨ Clarity</span><span>${avgC}/10</span></div>
+      <div class="breakdown-bar"><div class="breakdown-bar-fill clarity" style="width:${avgC*10}%"></div></div>
+    </div>
+    <div class="breakdown-row">
+      <div class="breakdown-label"><span>📋 Criteria Met</span><span>${criteriaPct}%</span></div>
+      <div class="breakdown-bar"><div class="breakdown-bar-fill criteria" style="width:${criteriaPct}%"></div></div>
+    </div>
+  `;
+
+  // Per-question cards
+  document.getElementById('summaryQuestions').innerHTML = sessionScores.map((s, i) => {
+    const avg = Math.round((s.scores.relevance + s.scores.depth + s.scores.clarity) / 3);
+    const cls = avg >= 7 ? 'high' : avg >= 5 ? 'mid' : 'low';
+    return `<div class="sq-card">
+      <span class="sq-num">Q${i+1}</span>
+      <span class="sq-question">${s.question}</span>
+      <span class="sq-score ${cls}">${avg}/10</span>
+    </div>`;
+  }).join('');
+
+  // Improvements
+  const improvements = [];
+  if (avgR < 6) improvements.push({icon: '🎯', text: 'Relevance: Focus on using domain-specific terminology and directly addressing the question topic. Study the ideal answers to learn key concepts.'});
+  if (avgD < 6) improvements.push({icon: '🔍', text: 'Depth: Provide more detailed answers with examples, trade-offs, and real-world use cases. Aim for 30-60 words minimum.'});
+  if (avgC < 6) improvements.push({icon: '✨', text: 'Clarity: Structure your answers using numbered points, frameworks (like STAR), or clear sections. Use transition words.'});
+  if (criteriaPct < 50) improvements.push({icon: '📋', text: 'Evaluation Criteria: Many key evaluation points were missed. Review the ideal answers and practice addressing each criterion.'});
+  const lowScoreQs = sessionScores.filter((s,i) => Math.round((s.scores.relevance + s.scores.depth + s.scores.clarity) / 3) < 5);
+  if (lowScoreQs.length > 0) improvements.push({icon: '📚', text: `${lowScoreQs.length} question(s) scored below average. Revisit the Study Concepts section to strengthen weak areas.`});
+  if (improvements.length === 0) improvements.push({icon: '🌟', text: 'No major weaknesses detected. Keep practicing to maintain your strong performance!'});
+
+  document.getElementById('summaryImprovements').innerHTML = `<div class="improvement-list">${
+    improvements.map(i => `<div class="improvement-item"><span>${i.icon}</span>${i.text}</div>`).join('')
+  }</div>`;
+
+  // Strengths
+  const strengths = [];
+  if (avgR >= 7) strengths.push({icon: '🎯', text: 'Strong relevance — your answers directly address the questions with appropriate terminology.'});
+  if (avgD >= 7) strengths.push({icon: '🔍', text: 'Good depth — you provide detailed explanations with examples and nuance.'});
+  if (avgC >= 7) strengths.push({icon: '✨', text: 'Clear communication — your answers are well-structured and easy to follow.'});
+  if (criteriaPct >= 60) strengths.push({icon: '📋', text: `${criteriaPct}% of evaluation criteria met — you cover key points interviewers look for.`});
+  const highScoreQs = sessionScores.filter((s,i) => Math.round((s.scores.relevance + s.scores.depth + s.scores.clarity) / 3) >= 7);
+  if (highScoreQs.length > 0) strengths.push({icon: '⭐', text: `${highScoreQs.length} out of ${n} questions answered excellently.`});
+  if (strengths.length === 0) strengths.push({icon: '💪', text: 'Keep practicing to build your strengths. Every session improves your interview skills!'});
+
+  document.getElementById('summaryStrengths').innerHTML = `<div class="strength-list">${
+    strengths.map(s => `<div class="strength-item"><span>${s.icon}</span>${s.text}</div>`).join('')
+  }</div>`;
+
+  // Save to history for dashboard
+  performanceHistory.push({
+    date: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+    role: roleName,
+    score: overall,
+    strengths: strengths.map(s => s.text),
+    weaknesses: improvements.map(i => i.text)
+  });
 }
 
 // ═══════════════════════════════════════════
@@ -704,17 +1228,357 @@ function updateDashboard() {
   document.getElementById('resumePercent').textContent = pct + '%';
   document.getElementById('resumeStatus').textContent = pct === 0 ? 'Not started yet' : pct < 100 ? 'In progress...' : 'Complete! ✅';
 
-  // Concepts
-  const totalCards = Object.values(conceptData).reduce((s, a) => s + a.length, 0);
+  // Concepts reviewed (from studyPaths)
+  let totalTopics = 0;
+  Object.values(studyPaths).forEach(role => {
+    role.path.forEach(level => { totalTopics += level.topics.length; });
+  });
   document.getElementById('conceptsDone').textContent = reviewedCards.size;
-  document.getElementById('conceptsTotal').textContent = totalCards;
-  const cPct = totalCards > 0 ? Math.round((reviewedCards.size / totalCards) * 100) : 0;
+  document.getElementById('conceptsTotal').textContent = totalTopics;
+  const cPct = totalTopics > 0 ? Math.round((reviewedCards.size / totalTopics) * 100) : 0;
   document.getElementById('conceptsProgress').style.width = cPct + '%';
   document.getElementById('conceptsPercent').textContent = cPct + '%';
 
   // Interviews
   document.getElementById('interviewsDone').textContent = interviewCount;
   document.getElementById('interviewsProgress').style.width = Math.min(interviewCount * 20, 100) + '%';
+
+  // 📈 Performance Analytics (Use Case 3)
+  const history = performanceHistory.length > 0 ? performanceHistory : [
+    { date: 'Apr 1', score: 4, role: 'Frontend', strengths: ['HTML basics'], weaknesses: ['React Hooks'] },
+    { date: 'Apr 5', score: 6, role: 'Frontend', strengths: ['CSS Layouts'], weaknesses: ['System Design'] },
+    { date: 'Apr 12', score: 7, role: 'Frontend', strengths: ['JS Async'], weaknesses: ['Testing'] }
+  ];
+
+  // Readiness Score: weighted (Resume 25% + Concepts 25% + Interview Avg 50%)
+  const avgInterviewScore = history.reduce((s,x) => s + x.score, 0) / history.length;
+  const readiness = Math.round((pct * 0.25) + (cPct * 0.25) + (avgInterviewScore * 10 * 0.5));
+  
+  document.getElementById('readinessScore').textContent = readiness + '%';
+  const circle = document.getElementById('readinessCircle');
+  const offset = 283 - (283 * readiness / 100);
+  circle.style.strokeDashoffset = offset;
+  
+  let label = 'Keep going!';
+  if (readiness > 80) label = 'You\'re Interview Ready! 🚀';
+  else if (readiness > 50) label = 'Great progress! Almost there.';
+  document.getElementById('readinessLabel').textContent = label;
+
+  // Render Performance Chart
+  const chart = document.getElementById('performanceChart');
+  const dates = document.getElementById('performanceDates');
+  chart.innerHTML = '';
+  dates.innerHTML = '';
+  
+  history.slice(-5).forEach(session => {
+    const bar = document.createElement('div');
+    bar.className = 'chart-bar-wrapper';
+    bar.innerHTML = `
+      <div class="chart-bar" style="height: ${session.score * 10}%" data-score="${session.score}/10"></div>
+    `;
+    chart.appendChild(bar);
+    
+    const dateSpan = document.createElement('span');
+    dateSpan.textContent = session.date;
+    dates.appendChild(dateSpan);
+  });
+
+  // Strengths & Weaknesses (Qualitative)
+  const sList = document.getElementById('strengthsList');
+  const wList = document.getElementById('weaknessesList');
+  
+  const allS = [...new Set(history.flatMap(h => h.strengths))].slice(0, 4);
+  const allW = [...new Set(history.flatMap(h => h.weaknesses))].slice(0, 4);
+
+  sList.innerHTML = allS.length > 0 ? allS.map(s => `<li>${s.length > 40 ? s.substring(0, 40) + '...' : s}</li>`).join('') : '<li class="placeholder">Complete interviews to see strengths</li>';
+  wList.innerHTML = allW.length > 0 ? allW.map(w => `<li>${w.length > 40 ? w.substring(0, 40) + '...' : w}</li>`).join('') : '<li class="placeholder">Complete interviews to see weaknesses</li>';
+}
+
+// ═══════════════════════════════════════════
+//  Skill Gap Analysis & Study Plan
+// ═══════════════════════════════════════════
+
+// Role-based required skills database with topic mapping
+const roleRequiredSkills = {
+  'Frontend Developer': {
+    core: ['HTML', 'CSS', 'JavaScript', 'React', 'TypeScript', 'Responsive Design', 'Git'],
+    recommended: ['Testing', 'Webpack', 'Performance', 'Accessibility', 'REST API', 'Figma', 'Node.js'],
+    concepts: ['DOM', 'Virtual DOM', 'Closures', 'Promises', 'Event Loop', 'Component Lifecycle', 'State Management'],
+    topicMap: {
+      'HTML': 'HTML5 Semantics', 'CSS': 'CSS Fundamentals', 'JavaScript': 'JavaScript Basics',
+      'React': 'React / Vue / Angular', 'TypeScript': 'TypeScript', 'Testing': 'Testing',
+      'Performance': 'Performance Optimization', 'DOM': 'JavaScript Basics', 'Closures': 'JavaScript Basics'
+    }
+  },
+  'Backend Developer': {
+    core: ['Node.js', 'Python', 'Java', 'SQL', 'REST API', 'Database', 'Git'],
+    recommended: ['Docker', 'AWS', 'Redis', 'GraphQL', 'CI/CD', 'Microservices', 'Authentication'],
+    concepts: ['HTTP', 'ACID', 'Caching', 'Load Balancing', 'Message Queues', 'OAuth', 'ORM'],
+    topicMap: {
+      'Node.js': 'Node.js / Python / Java', 'SQL': 'Databases', 'REST API': 'HTTP & APIs',
+      'Database': 'Databases', 'Authentication': 'Authentication', 'Docker': 'Caching & Queues',
+      'Microservices': 'Microservices', 'Caching': 'Caching & Queues'
+    }
+  },
+  'Data Scientist': {
+    core: ['Python', 'SQL', 'Machine Learning', 'Statistics', 'Pandas', 'NumPy', 'Data Visualization'],
+    recommended: ['TensorFlow', 'PyTorch', 'Scikit-learn', 'Deep Learning', 'NLP', 'Docker', 'Spark'],
+    concepts: ['Regression', 'Classification', 'Neural Networks', 'Feature Engineering', 'Cross Validation', 'Bias-Variance'],
+    topicMap: {
+      'Python': 'Python for Data Science', 'Statistics': 'Statistics & Probability',
+      'Machine Learning': 'Machine Learning', 'Data Visualization': 'Data Visualization',
+      'Deep Learning': 'Deep Learning', 'MLOps': 'MLOps'
+    }
+  },
+  'DevOps Engineer': {
+    core: ['Linux', 'Docker', 'Kubernetes', 'CI/CD', 'AWS', 'Terraform', 'Git'],
+    recommended: ['Ansible', 'Jenkins', 'Prometheus', 'Grafana', 'Helm', 'Networking', 'Python'],
+    concepts: ['IaC', 'Container Orchestration', 'Service Mesh', 'Blue-Green Deploy', 'Monitoring', 'DNS'],
+    topicMap: {
+      'Linux': 'Linux & Networking', 'Docker': 'Docker & Containers', 'Kubernetes': 'Kubernetes',
+      'CI/CD': 'CI/CD Pipelines', 'AWS': 'Infrastructure as Code', 'Terraform': 'Infrastructure as Code'
+    }
+  },
+  'Full Stack': {
+    core: ['HTML', 'CSS', 'JavaScript', 'React', 'Node.js', 'SQL', 'Git', 'REST API'],
+    recommended: ['TypeScript', 'Docker', 'MongoDB', 'GraphQL', 'Redis', 'AWS', 'Testing'],
+    concepts: ['MVC', 'Authentication', 'Caching', 'WebSockets', 'Database Design', 'Deployment'],
+    topicMap: {
+      'HTML': 'HTML5 Semantics', 'React': 'React / Vue / Angular', 'Node.js': 'Node.js / Python / Java',
+      'SQL': 'Databases', 'Authentication': 'Authentication', 'Caching': 'Caching & Queues'
+    }
+  },
+  'Product Manager': {
+    core: ['Product Strategy', 'User Research', 'Agile', 'Data Analysis', 'Roadmapping', 'Stakeholder Management'],
+    recommended: ['SQL', 'A/B Testing', 'Wireframing', 'Jira', 'Analytics', 'Market Research', 'Go-to-Market'],
+    concepts: ['Product-Market Fit', 'OKRs', 'KPIs', 'User Stories', 'Sprint Planning', 'Prioritization'],
+    topicMap: {
+      'User Research': 'Digital Marketing Basics', 'Data Analysis': 'Analytics & Metrics',
+      'Agile': 'Growth Strategy', 'Product Strategy': 'Brand & Strategy'
+    }
+  }
+};
+
+function runSkillGapAnalysis() {
+  const g = id => (document.getElementById(id)?.value || '').trim();
+
+  // Gather resume data
+  const resumeSkills = (g('r-techskills') + ',' + g('r-softskills')).toLowerCase().split(/[,;]+/).map(s => s.trim()).filter(s => s);
+  const resumeJob = g('r-jobtitle').toLowerCase();
+  const resumeDesc = (g('r-jobdesc') || '').toLowerCase();
+  const resumeSummary = (g('r-summary') || '').toLowerCase();
+  const resumeProjects = (g('r-proj1tech') + ' ' + g('r-proj2tech') + ' ' + g('r-proj1desc') + ' ' + g('r-proj2desc')).toLowerCase();
+  const allResumeText = (resumeSkills.join(' ') + ' ' + resumeJob + ' ' + resumeDesc + ' ' + resumeSummary + ' ' + resumeProjects).toLowerCase();
+
+  const hasResume = resumeSkills.length > 5; // Require some data
+  const hasInterview = sessionScores.length > 0;
+
+  // Detect target role from interview config or resume
+  let targetRole = null;
+  if (selectedRole !== null) {
+    targetRole = Object.keys(interviewDB)[selectedRole];
+  }
+  if (!targetRole) {
+    // Try to infer from resume job title
+    const roleNames = Object.keys(roleRequiredSkills);
+    for (const role of roleNames) {
+      if (resumeJob.includes(role.toLowerCase().split(' ')[0])) {
+        targetRole = role;
+        break;
+      }
+    }
+  }
+  if (!targetRole) targetRole = 'Full Stack'; // Default fallback
+
+  const reqs = roleRequiredSkills[targetRole] || roleRequiredSkills['Full Stack'];
+  const allRequired = [...reqs.core, ...reqs.recommended];
+
+  // Analyze skills
+  const skillAnalysis = allRequired.map(skill => {
+    const skillLow = skill.toLowerCase();
+    const found = allResumeText.includes(skillLow) || 
+                  resumeSkills.some(rs => rs.includes(skillLow) || skillLow.includes(rs));
+    const partial = !found && (allResumeText.includes(skillLow.split(' ')[0]) || allResumeText.includes(skillLow.split('/')[0]?.toLowerCase()));
+    return { skill, found, partial, isCore: reqs.core.includes(skill) };
+  });
+
+  const foundCount = skillAnalysis.filter(s => s.found).length;
+  const partialCount = skillAnalysis.filter(s => s.partial).length;
+  const coveragePct = Math.round(((foundCount + partialCount * 0.5) / allRequired.length) * 100);
+
+  // Render
+  document.getElementById('skillGapPlaceholder').style.display = 'none';
+  document.getElementById('skillGapResults').style.display = 'block';
+
+  document.getElementById('sgSources').innerHTML = `
+    <span class="sg-source-tag ${hasResume ? 'active' : 'inactive'}">${hasResume ? '✅' : '❌'} Resume Analysis</span>
+    <span class="sg-source-tag ${hasInterview ? 'active' : 'inactive'}">${hasInterview ? '✅' : '❌'} Interview History</span>
+    <span class="sg-source-tag active">🎯 Goal: ${targetRole}</span>
+    <span class="sg-source-tag active">📊 Readiness: ${coveragePct}%</span>
+  `;
+
+  // Bars
+  document.getElementById('sgSkillBars').innerHTML = skillAnalysis.map(s => {
+    const pct = s.found ? 100 : s.partial ? 50 : 0;
+    const cls = s.found ? 'high' : s.partial ? 'mid' : 'low';
+    const statusText = s.found ? '✓ Have' : s.partial ? '~ Partial' : '✗ Missing';
+    return `<div class="sg-skill-row">
+      <div class="sg-skill-label"><span>${s.skill}${s.isCore ? ' ⭐' : ''}</span><span class="sg-status ${s.found ? 'have' : s.partial ? 'partial' : 'missing'}">${statusText}</span></div>
+      <div class="sg-skill-bar"><div class="sg-skill-bar-fill ${cls}" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+
+  // Gap Summary
+  let gapHTML = `<div class="sg-gap-item"><span class="sg-gap-icon">✅</span>Detected <strong>${foundCount}</strong> matching skills</div>`;
+  const missingCore = skillAnalysis.filter(s => s.isCore && !s.found);
+  if (missingCore.length > 0) {
+    gapHTML += `<div class="sg-gap-item"><span class="sg-gap-icon">🚨</span><strong>Missing Core Skills:</strong> ${missingCore.map(s => s.skill).join(', ')}</div>`;
+  }
+  
+  if (hasInterview) {
+    const lowScores = sessionScores.filter(s => (s.scores.relevance + s.scores.depth + s.scores.clarity)/3 < 6);
+    if (lowScores.length > 0) {
+      gapHTML += `<div class="sg-gap-item"><span class="sg-gap-icon">🎤</span>Performance gaps in <strong>${lowScores.length}</strong> topics</div>`;
+    }
+  }
+  document.getElementById('sgGapSummary').innerHTML = gapHTML;
+
+  // Study Plan
+  const plan = [];
+  
+  // 1. Missing Core Skills
+  missingCore.forEach(s => {
+    plan.push({ name: s.skill, reason: 'Essential core skill missing from resume', priority: 'critical', icon: '🔴', topic: reqs.topicMap[s.skill] });
+  });
+
+  // 2. Interview Weaknesses
+  if (hasInterview) {
+    sessionScores.forEach(s => {
+      const avg = (s.scores.relevance + s.scores.depth + s.scores.clarity)/3;
+      if (avg < 6) {
+        plan.push({ name: s.question.split(' ').slice(0,3).join(' ') + '...', reason: `Scored ${Math.round(avg)}/10 in mock interview`, priority: 'high', icon: '🎤' });
+      }
+    });
+  }
+
+  // 3. Recommended Skills
+  skillAnalysis.filter(s => !s.isCore && !s.found).slice(0, 3).forEach(s => {
+    plan.push({ name: s.skill, reason: 'Highly recommended for this career path', priority: 'medium', icon: '📘', topic: reqs.topicMap[s.skill] });
+  });
+
+  // 4. Concepts
+  reqs.concepts.slice(0, 2).forEach(c => {
+    if (!allResumeText.includes(c.toLowerCase())) {
+      plan.push({ name: c, reason: 'Key concept often tested in interviews', priority: 'medium', icon: '🧠', topic: reqs.topicMap[c] });
+    }
+  });
+
+  document.getElementById('sgStudyPlan').innerHTML = plan.map((p, i) => `
+    <div class="sg-plan-item">
+      <div class="sg-plan-num">${i + 1}</div>
+      <div class="sg-plan-body">
+        <h5>${p.icon} ${p.name}</h5>
+        <p>${p.reason}</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span class="sg-plan-priority ${p.priority}">${p.priority}</span>
+        ${p.topic ? `<button class="btn-sm" onclick="jumpToTopic('${targetRole}', '${p.topic}')">Study</button>` : ''}
+      </div>
+    </div>
+  `).join('') || '<p>No gaps found! You are ready for the interview.</p>';
+}
+
+function jumpToTopic(roleName, topicName) {
+  showSection('concepts');
+  
+  // Activate role
+  const roleCards = document.querySelectorAll('.study-role-card');
+  roleCards.forEach(card => {
+    if (card.querySelector('.sr-name').textContent === roleName) card.click();
+  });
+
+  // Find and open topic
+  setTimeout(() => {
+    const topicCards = document.querySelectorAll('.topic-card');
+    topicCards.forEach(card => {
+      if (card.querySelector('.topic-card-name').textContent === topicName) {
+        card.click();
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+  }, 100);
+}
+
+// ── AI Career Assistant (Chatbot) ──
+function toggleAI() {
+  document.getElementById('aiWindow').classList.toggle('active');
+  if (document.getElementById('aiWindow').classList.contains('active')) {
+    document.getElementById('aiInput').focus();
+  }
+}
+
+async function sendAIMessage() {
+  const input = document.getElementById('aiInput');
+  const query = input.value.trim();
+  if (!query) return;
+
+  addAIMessage(query, 'user');
+  input.value = '';
+
+  const indicator = addAIMessage('<div class="typing-dots"><span></span><span></span><span></span></div>', 'bot typing');
+  
+  setTimeout(async () => {
+    indicator.remove();
+    const response = await getAIResponse(query);
+    addAIMessage(response, 'bot');
+  }, 800 + Math.random() * 1000);
+}
+
+function addAIMessage(text, type) {
+  const container = document.getElementById('aiMessages');
+  if (!container) return;
+  const msg = document.createElement('div');
+  msg.className = `ai-msg ${type}`;
+  msg.innerHTML = text;
+  container.appendChild(msg);
+  container.scrollTop = container.scrollHeight;
+  return msg;
+}
+
+async function getAIResponse(query) {
+  const role = userProfile ? userProfile.role : 'candidate';
+  const name = userProfile ? userProfile.name.split(' ')[0] : 'there';
+  
+  // Prepare context for the AI
+  const context = {
+    userName: name,
+    targetRole: role,
+    experience: userProfile ? userProfile.exp : 'unknown',
+    currentSection: currentSection
+  };
+
+  try {
+    // Call our local hackathon backend
+    const response = await fetch('http://127.0.0.1:3000/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: query, context: context })
+    });
+
+    if (!response.ok) throw new Error('Backend not running');
+    
+    const data = await response.json();
+    return data.response;
+
+  } catch (error) {
+    console.warn('Real AI Backend not detected, falling back to mock logic.', error);
+    
+    // Fallback Mock AI Logic (Keep this for when server is offline)
+    const q = query.toLowerCase();
+    if (q.includes('resume') || q.includes('cv')) return `Hey ${name}, for a **${role}** role, your resume should emphasize projects that demonstrate problem-solving. (Note: Run 'node server.js' for real AI responses!)`;
+    if (q.includes('hi') || q.includes('hello')) return `Hi ${name}! I'm the PrepAI Coach. To get real AI answers, make sure your Node.js backend is running at localhost:3000!`;
+    return `I see you're asking about "${query}". To get a real AI response from ChatGPT or Gemini, please start the provided server.js backend!`;
+  }
 }
 
 // ═══════════════════════════════════════════
@@ -724,10 +1588,28 @@ document.addEventListener('DOMContentLoaded', () => {
   initConcepts();
   initRoles();
   animateCounters();
-  // Trigger home fade-ups
-  setTimeout(() => {
-    document.querySelectorAll('#sec-home .fade-up').forEach((el, i) => {
-      setTimeout(() => el.classList.add('visible'), i * 100);
-    });
-  }, 300);
+  
+  // Check for existing session
+  const loggedInAs = localStorage.getItem('prepai_logged_in_as');
+  if (loggedInAs) {
+    const saved = localStorage.getItem('prepai_user_' + loggedInAs);
+    if (saved) {
+      currentUser = JSON.parse(saved);
+      userProfile = currentUser.profile;
+      updateUIFromProfile();
+      syncProfileWithApp();
+      // Show logout button for active session
+      document.getElementById('navLogoutBtn').style.display = 'flex';
+      syncSidebarProfile();
+    }
+  } else {
+    setTimeout(() => {
+      document.getElementById('authModal').classList.add('active');
+    }, 1200);
+  }
+
+  // URL Hash Navigation
+  const hash = window.location.hash.substring(1).replace('sec-', '');
+  if (hash) showSection(hash);
+  else showSection('home');
 });

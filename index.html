@@ -20,11 +20,124 @@
     <li><a href="#" data-section="interview" onclick="showSection('interview')">Mock Interview</a></li>
     <li><a href="#" data-section="dashboard" onclick="showSection('dashboard')">Dashboard</a></li>
   </ul>
-  <button class="nav-cta" onclick="showSection('interview')">Start Practicing</button>
+  <div class="nav-actions">
+    <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle light/dark theme" aria-label="Toggle theme">🌙</button>
+    <button class="nav-cta" onclick="showSection('interview')">Start Practicing</button>
+    <button class="sidebar-trigger" id="sidebarTrigger" onclick="toggleSidebar()" aria-label="Open profile sidebar">
+      <span class="sidebar-trigger-avatar" id="sidebarAvatarText">?</span>
+    </button>
+  </div>
   <button class="hamburger" id="hamburger" onclick="toggleMenu()">
     <span></span><span></span><span></span>
   </button>
 </nav>
+
+<!-- ═══ Sidebar Overlay ═══ -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- ═══ Profile Sidebar ═══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <h3>Profile</h3>
+    <button class="sidebar-close" onclick="toggleSidebar()" aria-label="Close sidebar">&times;</button>
+  </div>
+
+  <div class="sidebar-profile">
+    <div class="sidebar-avatar" id="sidebarAvatar">?</div>
+    <div class="sidebar-user-name" id="sidebarUserName">Guest</div>
+    <div class="sidebar-user-email" id="sidebarUserEmail">Not signed in</div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Account</div>
+    <button class="sidebar-item" id="sidebarSignupBtn" onclick="toggleProfileModal(); toggleSidebar();">
+      <span class="sidebar-item-icon">👤</span>
+      <span id="navUserName">Sign Up / Login</span>
+    </button>
+    <button class="sidebar-item" onclick="showSection('dashboard'); toggleSidebar();">
+      <span class="sidebar-item-icon">📊</span>
+      <span>Dashboard</span>
+    </button>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Preferences</div>
+    <button class="sidebar-item" onclick="toggleTheme()">
+      <span class="sidebar-item-icon" id="sidebarThemeIcon">🌙</span>
+      <span id="sidebarThemeText">Dark Mode</span>
+    </button>
+  </div>
+
+  <div class="sidebar-footer">
+    <button class="sidebar-logout" id="navLogoutBtn" onclick="logout()" style="display:none;">
+      <span class="sidebar-item-icon">🚪</span>
+      Logout
+    </button>
+  </div>
+</aside>
+
+<!-- ═══ Onboarding / Signup Modal ═══ -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal-card auth-card fade-up visible">
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabSignup" onclick="setAuthMode('signup')">Sign Up</button>
+      <button class="auth-tab" id="tabLogin" onclick="setAuthMode('login')">Login</button>
+    </div>
+
+    <div class="onboarding-header">
+      <div class="logo-large">⚡</div>
+      <h2 id="authTitle">Create Your Account</h2>
+      <p id="authDesc">Join 10,000+ candidates acing their interviews.</p>
+    </div>
+    
+    <div class="onboarding-form">
+      <!-- Step 1: Credentials -->
+      <div id="authStep1">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="a-email" placeholder="name@gmail.com">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="a-password" placeholder="••••••••">
+        </div>
+        <button class="btn-primary" style="width:100%; margin-top:10px;" id="authMainBtn" onclick="handleAuth()">Continue 🚀</button>
+      </div>
+
+      <!-- Step 2: Profile (Only for Signup) -->
+      <div id="authStep2" style="display:none">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="p-name" placeholder="John Doe">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Target Role</label>
+            <select id="p-role">
+              <option value="Frontend Developer">Frontend Developer</option>
+              <option value="Backend Developer">Backend Developer</option>
+              <option value="Data Scientist">Data Scientist</option>
+              <option value="DevOps Engineer">DevOps Engineer</option>
+              <option value="Full Stack">Full Stack</option>
+              <option value="Product Manager">Product Manager</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Experience Level</label>
+            <select id="p-experience">
+              <option value="junior">Entry Level / Junior</option>
+              <option value="mid">Mid-Level</option>
+              <option value="senior">Senior / Lead</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="completeOnboarding()">Finish Profile ✨</button>
+      </div>
+
+      <p class="onboarding-footer" id="authFooter">Already have an account? <a href="#" onclick="setAuthMode('login')">Login</a></p>
+    </div>
+  </div>
+</div>
 
 <!-- ═══ Home Section ═══ -->
 <section class="section active" id="sec-home">
@@ -275,28 +388,54 @@
 <!-- ═══ Concepts ═══ -->
 <section class="section" id="sec-concepts">
   <div class="section-header fade-up">
-    <h2>Concept Revision Hub</h2>
-    <p>Master essential topics with interactive flashcards. Click a card to reveal the answer.</p>
+    <h2>Study Concepts & Topic Preparation</h2>
+    <p>Select your target role to get a curated, progressive learning path with key concepts and flashcards.</p>
   </div>
-  <div class="concepts-layout">
-    <div class="topic-grid" id="topicGrid"></div>
-    <div class="flashcard-container">
-      <div class="flashcard" id="flashcard" onclick="flipCard()">
-        <div class="flashcard-face flashcard-front">
-          <h3 id="cardQuestion">Select a topic to start</h3>
-          <p id="cardHint" style="color:var(--text-muted);font-size:0.85rem;margin-top:8px;">👆 Pick a topic above</p>
+
+  <!-- Role Selector -->
+  <div class="study-role-bar fade-up">
+    <div class="study-role-label">📚 Select Your Role</div>
+    <div class="study-role-grid" id="studyRoleGrid"></div>
+  </div>
+
+  <!-- Learning Path Container -->
+  <div class="study-container" id="studyContainer">
+    <div class="study-placeholder" id="studyPlaceholder">
+      <div style="font-size:3rem;margin-bottom:16px;">📖</div>
+      <h3>Choose a role above to see your personalized learning path</h3>
+      <p style="color:var(--text-muted);margin-top:8px;">Each path includes Foundation → Intermediate → Advanced topics with flashcards</p>
+    </div>
+    <div id="studyPath" style="display:none"></div>
+  </div>
+
+  <!-- Flashcard Modal -->
+  <div class="modal-overlay" id="studyCardModal" style="display:none;" onclick="if(event.target===this)closeStudyCards()">
+    <div class="modal-content glass-card study-card-modal">
+      <div class="study-modal-header">
+        <div>
+          <h3 id="studyCardTitle"></h3>
+          <p id="studyCardDesc" style="color:var(--text-muted);font-size:0.85rem;margin-top:4px;"></p>
         </div>
-        <div class="flashcard-face flashcard-back">
-          <h3>Answer</h3>
-          <p id="cardAnswer"></p>
+        <button class="ai-panel-close" onclick="closeStudyCards()">✕</button>
+      </div>
+      <div class="flashcard-container">
+        <div class="flashcard" id="studyFlashcard" onclick="flipStudyCard()">
+          <div class="flashcard-face flashcard-front">
+            <h3 id="studyCardQ">Question</h3>
+            <p style="color:var(--text-muted);font-size:0.85rem;margin-top:8px;">🔄 Click to reveal answer</p>
+          </div>
+          <div class="flashcard-face flashcard-back">
+            <h3>Answer</h3>
+            <p id="studyCardA"></p>
+          </div>
         </div>
       </div>
+      <div class="card-nav" style="margin-top:20px;">
+        <button onclick="prevStudyCard()">← Previous</button>
+        <span class="card-counter" id="studyCardCounter" style="margin:0;padding:8px 16px;"></span>
+        <button onclick="nextStudyCard()">Next →</button>
+      </div>
     </div>
-    <div class="card-nav">
-      <button onclick="prevCard()">← Previous</button>
-      <button onclick="nextCard()">Next →</button>
-    </div>
-    <div class="card-counter" id="cardCounter"></div>
   </div>
 </section>
 
@@ -344,6 +483,12 @@
           <span class="interview-badge" id="interviewDomainBadge"></span>
           <span class="interview-counter" id="interviewCounter">Q1/6</span>
         </div>
+        <div class="voice-controls">
+          <button class="voice-toggle" id="voiceToggle" onclick="toggleVoiceMode()" title="Toggle voice mode">
+            <span id="voiceIcon">🔇</span>
+            <span id="voiceLabel">Voice Off</span>
+          </button>
+        </div>
         <button class="btn-secondary" onclick="endInterview()" style="padding:8px 20px;font-size:0.85rem;">End Interview</button>
       </div>
 
@@ -352,8 +497,15 @@
         <div class="chat-col">
           <div class="chat-area" id="chatArea"></div>
           <div class="chat-input-row">
-            <input type="text" id="chatInput" placeholder="Type your answer..." onkeydown="if(event.key==='Enter')sendAnswer()">
+            <button class="mic-btn" id="micBtn" onclick="toggleMic()" title="Hold to speak">
+              <span id="micIcon">🎤</span>
+            </button>
+            <input type="text" id="chatInput" placeholder="Type or tap 🎤 to speak..." onkeydown="if(event.key==='Enter')sendAnswer()">
             <button onclick="sendAnswer()">Send</button>
+          </div>
+          <div class="mic-status" id="micStatus" style="display:none">
+            <div class="mic-pulse"></div>
+            <span id="micStatusText">Listening...</span>
           </div>
         </div>
         <!-- Feedback Panel -->
@@ -371,14 +523,47 @@
         </div>
       </div>
     </div>
+
+    <!-- Session Summary Report -->
+    <div id="sessionSummary" style="display:none">
+      <div class="summary-header">
+        <h3>📊 Interview Performance Report</h3>
+        <div class="summary-meta" id="summaryMeta"></div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-overall" id="summaryOverall"></div>
+        <div class="summary-breakdown" id="summaryBreakdown"></div>
+      </div>
+
+      <div class="summary-section">
+        <h4 class="fb-section-title">📋 Per-Question Breakdown</h4>
+        <div id="summaryQuestions"></div>
+      </div>
+
+      <div class="summary-section">
+        <h4 class="fb-section-title">🎯 Areas of Improvement</h4>
+        <div id="summaryImprovements"></div>
+      </div>
+
+      <div class="summary-section">
+        <h4 class="fb-section-title">💪 Strengths</h4>
+        <div id="summaryStrengths"></div>
+      </div>
+
+      <div class="summary-actions">
+        <button class="btn-primary" onclick="startInterview()">🔄 Retry Interview</button>
+        <button class="btn-secondary" onclick="endInterview()">← Back to Setup</button>
+      </div>
+    </div>
   </div>
 </section>
 
 <!-- ═══ Dashboard ═══ -->
 <section class="section" id="sec-dashboard">
-  <div class="section-header fade-up">
-    <h2>Your Progress Dashboard</h2>
-    <p>Track your preparation journey and stay motivated.</p>
+  <div class="dash-header fade-up">
+    <h1>Welcome back, <span id="dashUserName">Candidate</span>! 👋</h1>
+    <p>Targeting <span id="dashUserRole" class="role-highlight">Full Stack</span> role. Your current readiness is being tracked.</p>
   </div>
   <div class="dash-grid">
     <div class="dash-card fade-up">
@@ -403,15 +588,100 @@
       <p style="color:var(--text-secondary);font-size:0.92rem;"><span id="interviewsDone">0</span> sessions completed</p>
       <div class="progress-bar"><div class="progress-fill" id="interviewsProgress" style="width:0%;background:var(--gradient-2)"></div></div>
     </div>
+  </div>
+
+  <!-- Performance Analytics Section -->
+  <div class="dash-grid" style="margin-top: 24px;">
+    <div class="dash-card fade-up">
+      <h3>🎯 Readiness Score</h3>
+      <div class="readiness-gauge">
+        <svg viewBox="0 0 100 100">
+          <defs>
+            <linearGradient id="readinessGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="var(--accent-1)" />
+              <stop offset="100%" stop-color="var(--accent-2)" />
+            </linearGradient>
+          </defs>
+          <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8"/>
+          <circle cx="50" cy="50" r="45" fill="none" stroke="url(#readinessGrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283" id="readinessCircle"/>
+        </svg>
+        <div class="readiness-num" id="readinessScore">0%</div>
+      </div>
+      <p style="text-align:center;font-size:0.85rem;color:var(--text-muted);margin-top:12px;" id="readinessLabel">Complete more activities to see your score</p>
+    </div>
+
     <div class="dash-card fade-up" style="grid-column: span 2;">
-      <h3>💡 Preparation Tips</h3>
-      <ul class="tip-list">
-        <li>Practice at least 2 mock interviews per week for best results</li>
-        <li>Review flashcards daily — spaced repetition boosts retention by 200%</li>
-        <li>Tailor your resume for each job application using relevant keywords</li>
-        <li>Focus on STAR method (Situation, Task, Action, Result) for behavioral questions</li>
-        <li>Record yourself answering questions to improve clarity and confidence</li>
+      <h3>📈 Performance Over Time</h3>
+      <div class="chart-container">
+        <div class="chart-y-axis">
+          <span>10</span><span>5</span><span>0</span>
+        </div>
+        <div class="chart-bars" id="performanceChart">
+          <div class="chart-placeholder">Complete mock interviews to see your progress chart</div>
+        </div>
+      </div>
+      <div class="chart-x-axis" id="performanceDates"></div>
+    </div>
+
+    <div class="dash-card fade-up">
+      <h3>💪 Strengths</h3>
+      <ul class="insight-list strengths" id="strengthsList">
+        <li class="placeholder">Complete an interview to see insights</li>
       </ul>
+    </div>
+
+    <div class="dash-card fade-up">
+      <h3>📉 Weaknesses</h3>
+      <ul class="insight-list weaknesses" id="weaknessesList">
+        <li class="placeholder">Complete an interview to see insights</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Skill Gap Analysis Section -->
+  <div class="skillgap-section fade-up" id="skillGapSection">
+    <div class="skillgap-header">
+      <div>
+        <h3>🔍 Skill Gap Analysis & Personalized Study Plan</h3>
+        <p>Analyzes your resume skills and interview performance to identify gaps and create a prioritized study plan.</p>
+      </div>
+      <button class="btn-primary" onclick="runSkillGapAnalysis()" id="runAnalysisBtn">🧠 Run Analysis</button>
+    </div>
+
+    <div id="skillGapPlaceholder" class="skillgap-placeholder">
+      <div style="font-size:2.5rem;margin-bottom:12px;">📊</div>
+      <h4>Fill in your resume and complete at least 1 mock interview</h4>
+      <p>Then click "Run Analysis" to see your personalized skill gap report and study plan.</p>
+    </div>
+
+    <div id="skillGapResults" style="display:none">
+      <!-- Data Sources -->
+      <div class="sg-sources" id="sgSources"></div>
+
+      <!-- Skill Gap Radar -->
+      <div class="sg-grid">
+        <div class="sg-card">
+          <h4 class="fb-section-title">🎯 Skills Detected vs Required</h4>
+          <div id="sgSkillBars"></div>
+        </div>
+        <div class="sg-card">
+          <h4 class="fb-section-title">📉 Gap Summary</h4>
+          <div id="sgGapSummary"></div>
+        </div>
+      </div>
+
+      <!-- Personalized Study Plan -->
+      <div class="sg-card" style="margin-top:16px;">
+        <h4 class="fb-section-title">📚 Your Personalized Study Plan</h4>
+        <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:16px;">Prioritized topics based on your skill gaps. Focus on high-priority items first.</p>
+        <div id="sgStudyPlan"></div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="sg-actions">
+        <button class="btn-primary" onclick="showSection('concepts')">📖 Go to Study Concepts</button>
+        <button class="btn-secondary" onclick="showSection('interview')">🎤 Practice Mock Interview</button>
+      </div>
     </div>
   </div>
 </section>
@@ -421,6 +691,36 @@
   <p>© 2026 PrepAI — Built with ⚡ to help you ace every interview.</p>
 </footer>
 
+<!-- ═══ AI Career Assistant (Chatbot) ═══ -->
+<div class="ai-assistant-wrapper" id="aiAssistant">
+  <div class="ai-assistant-window" id="aiWindow">
+    <div class="ai-window-header">
+      <div class="ai-header-info">
+        <div class="ai-avatar">🤖</div>
+        <div>
+          <h4>PrepAI Coach</h4>
+          <span class="online-tag">Online</span>
+        </div>
+      </div>
+      <button class="ai-close-btn" onclick="toggleAI()">&times;</button>
+    </div>
+    <div class="ai-chat-messages" id="aiMessages">
+      <div class="ai-msg bot">
+        Hello! I'm your AI Career Coach. Ask me anything about your target role, interview tips, or how to use PrepAI!
+      </div>
+    </div>
+    <div class="ai-chat-input">
+      <input type="text" id="aiInput" placeholder="Ask a question..." onkeypress="if(event.key==='Enter') sendAIMessage()">
+      <button class="ai-send-btn" onclick="sendAIMessage()">🚀</button>
+    </div>
+  </div>
+  <button class="ai-toggle-btn" onclick="toggleAI()">
+    <span class="ai-btn-icon">💬</span>
+    <span class="ai-btn-text">Ask AI Coach</span>
+  </button>
+</div>
+
+<script src="study-data.js"></script>
 <script src="interview-data.js"></script>
 <script src="app.js"></script>
 </body>
