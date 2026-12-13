@@ -3,116 +3,768 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="PrepAI — Your AI-powered interview preparation platform. Resume builder, concept revision, and mock interviews all in one place.">
-  <title>PrepAI — AI Interview Preparation Platform</title>
+  <meta name="description" content="PrepAI folds interview prep into one continuous sheet: resume builder, role-based concept cards, AI mock interviews, and readiness tracking.">
+  <title>PrepAI — Fold by fold, into the interview</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23C63C24'/%3E%3Cpath d='M16 13 21 17 16 23 11 17Zm0 1L5 8l4 9Zm0 0 11-6-4 9Zm0 1 6-8 2 1-5 10Zm6-8 4-2 1 2-4 2Zm-6 5-7 7-2-1 5-8Z' fill='%23F6F1E9'/%3E%3C/svg%3E">
+  <script>
+    try { if (localStorage.getItem('prepai_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
+  </script>
   <link rel="stylesheet" href="style.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
 </head>
 <body>
 
-<!-- ═══ Navbar ═══ -->
-<nav class="navbar" id="navbar">
-  <a href="#" class="nav-logo" onclick="showSection('home')">⚡ PrepAI</a>
-  <ul class="nav-links" id="navLinks">
-    <li><a href="#" class="active" data-section="home" onclick="showSection('home')">Home</a></li>
-    <li><a href="#" data-section="resume" onclick="showSection('resume')">Resume Builder</a></li>
-    <li><a href="#" data-section="concepts" onclick="showSection('concepts')">Concepts</a></li>
-    <li><a href="#" data-section="interview" onclick="showSection('interview')">Mock Interview</a></li>
-    <li><a href="#" data-section="dashboard" onclick="showSection('dashboard')">Dashboard</a></li>
-  </ul>
-  <div class="nav-actions">
-    <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle light/dark theme" aria-label="Toggle theme">🌙</button>
-    <button class="nav-cta" onclick="showSection('interview')">Start Practicing</button>
-    <button class="sidebar-trigger" id="sidebarTrigger" onclick="toggleSidebar()" aria-label="Open profile sidebar">
-      <span class="sidebar-trigger-avatar" id="sidebarAvatarText">?</span>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-crane" viewBox="0 0 32 32">
+    <path d="M16 13 21 17 16 23 11 17Z"/>
+    <path d="M16 14 5 8 9 17Z"/>
+    <path d="M16 14 27 8 23 17Z"/>
+    <path d="M16 15 22 7 24 8 19 18Z"/>
+    <path d="M22 7 26 5 27 7 23 9Z"/>
+    <path d="M16 20 9 27 7 26 12 18Z"/>
+  </symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-4.5 16-4-6.5L4 12Z"/><path d="M11.5 13.5L20 4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+</svg>
+
+<aside class="rail" aria-label="PrepAI sections">
+  <a class="rail-brand" href="#" onclick="showSection('home'); return false;">
+    <svg class="brand-mark" aria-hidden="true"><use href="#i-crane"></use></svg>
+    <span class="brand-text"><strong>PrepAI</strong><small>Four folds</small></span>
+  </a>
+
+  <nav class="rail-nav" aria-label="Prep folds">
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#" class="rail-link active" data-section="home" onclick="showSection('home'); return false;"><span class="rail-num">00</span><span class="rail-name">The sheet</span></a></li>
+      <li><a href="#" class="rail-link" data-section="resume" onclick="showSection('resume'); return false;"><span class="rail-num">01</span><span class="rail-name">Resume</span></a></li>
+      <li><a href="#" class="rail-link" data-section="concepts" onclick="showSection('concepts'); return false;"><span class="rail-num">02</span><span class="rail-name">Concepts</span></a></li>
+      <li><a href="#" class="rail-link" data-section="interview" onclick="showSection('interview'); return false;"><span class="rail-num">03</span><span class="rail-name">Interview</span></a></li>
+      <li><a href="#" class="rail-link" data-section="dashboard" onclick="showSection('dashboard'); return false;"><span class="rail-num">04</span><span class="rail-name">Readiness</span></a></li>
+    </ul>
+  </nav>
+
+  <div class="rail-progress">
+    <span class="rail-label">You are here</span>
+    <span class="rail-current"><span class="rail-current-num" id="railCurrentNum">00</span><span id="railCurrentLabel">The sheet</span></span>
+    <div class="rail-ticks" aria-hidden="true">
+      <span class="active"></span><span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <p class="rail-note">One sheet. Four folds. Every session builds on the last.</p>
+</aside>
+
+<header class="topbar" id="navbar">
+  <a class="topbar-brand" href="#" onclick="showSection('home'); return false;">
+    <svg class="brand-mark" aria-hidden="true"><use href="#i-crane"></use></svg>
+    <strong>PrepAI</strong>
+  </a>
+  <div class="topbar-where">
+    <span class="topbar-step" id="topbarStep">00</span>
+    <span id="topbarTitle">The sheet</span>
+  </div>
+  <div class="topbar-actions">
+    <button class="icon-btn theme-toggle" id="themeToggleBtn" type="button" onclick="toggleTheme()" aria-label="Switch theme">
+      <svg class="icon icon-theme-moon" aria-hidden="true"><use href="#i-moon"></use></svg>
+      <svg class="icon icon-theme-sun" aria-hidden="true"><use href="#i-sun"></use></svg>
     </button>
+    <button class="account-trigger" id="sidebarTrigger" type="button" onclick="toggleSidebar()" aria-label="Open your profile">
+      <span class="account-avatar" id="sidebarAvatarText">?</span>
+    </button>
+    <button class="btn btn-primary btn-small topbar-cta" type="button" onclick="showSection('interview')">Mock interview</button>
   </div>
-  <button class="hamburger" id="hamburger" onclick="toggleMenu()">
-    <span></span><span></span><span></span>
-  </button>
-</nav>
+</header>
 
-<!-- ═══ Sidebar Overlay ═══ -->
-<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<main>
+  <section class="section active" id="sec-home">
+    <div class="fold-hero">
+      <div class="fold-stage">
+        <article class="fold-sheet" id="foldSheet" data-fold="resume">
+          <div class="sheet-wordmark">
+            <svg class="sheet-mark" aria-hidden="true"><use href="#i-crane"></use></svg>
+            <span class="sheet-wordmark-name">PrepAI</span>
+            <span class="sheet-wordmark-sub">Four folds</span>
+          </div>
 
-<!-- ═══ Profile Sidebar ═══ -->
-<aside class="sidebar" id="sidebar">
+          <h1 class="sheet-headline">Fold by fold,<br>into the <em>interview</em>.</h1>
+
+          <svg class="sheet-diagram" viewBox="0 0 480 480" role="img" aria-label="A square of washi creased into an origami crane">
+            <g class="crease-base" fill="none" stroke="currentColor">
+              <rect x="18" y="18" width="444" height="444"/>
+              <path d="M18 18 462 462M462 18 18 462M240 18V462M18 240H462"/>
+              <path class="crease-dash" d="M18 129H462M18 351H462M129 18V462M351 18V462"/>
+              <path class="crease-faint" d="M18 18 129 240 18 462M462 18 351 240 462 462M18 18 240 129 462 18M18 462 240 351 462 462"/>
+            </g>
+            <g class="crease-stage d-resume" fill="none" stroke="currentColor">
+              <path d="M240 186 84 150 172 296 224 252Z"/>
+              <path d="M240 186 396 150 308 296 256 252Z"/>
+              <path d="M84 150 240 236 396 150"/>
+            </g>
+            <g class="crease-stage d-concepts" fill="none" stroke="currentColor">
+              <path d="M240 178 306 244 240 318 174 244Z"/>
+              <path d="M174 244 240 244 306 244M240 178V318"/>
+              <path d="M84 150 174 244M396 150 306 244M84 330 174 244M396 330 306 244"/>
+            </g>
+            <g class="crease-stage d-interview" fill="none" stroke="currentColor">
+              <path d="M246 244 302 142 330 118 348 130 318 170 284 262"/>
+              <path d="M330 118 302 142M318 170 348 130"/>
+              <path d="M214 292 140 366 118 352 176 296"/>
+            </g>
+            <g class="crease-stage d-readiness" fill="none" stroke="currentColor">
+              <path d="M16 13 21 17 16 23 11 17Z" transform="translate(224 226) scale(10)"/>
+              <path d="M16 14 5 8 9 17ZM16 14 27 8 23 17ZM22 7 26 5 27 7 23 9ZM16 20 9 27 7 26 12 18Z" transform="translate(224 226) scale(10)" class="crane-detail"/>
+            </g>
+            <g class="crease-dots">
+              <circle class="crease-dot d-resume" cx="84" cy="150" r="5"/>
+              <circle class="crease-dot d-concepts" cx="240" cy="244" r="5"/>
+              <circle class="crease-dot d-interview" cx="330" cy="118" r="5"/>
+              <circle class="crease-dot d-readiness" cx="386" cy="128" r="5"/>
+            </g>
+          </svg>
+
+          <div class="sheet-flap">
+            <div class="fold-preview">
+              <p class="fold-preview-meta"><span id="foldPreviewNum">01</span><span class="fold-preview-line" aria-hidden="true"></span><span id="foldPreviewTerm">Face fold</span></p>
+              <h2 class="fold-preview-title" id="foldPreviewTitle">Resume</h2>
+              <p class="fold-preview-desc" id="foldPreviewDesc">Build an ATS-ready resume with a live preview, keyword checks, and a score you can act on.</p>
+              <button class="btn btn-primary" id="foldPreviewAction" type="button" onclick="openActiveFold()">Open fold 01 · Resume</button>
+            </div>
+          </div>
+
+          <div class="sheet-margin" aria-hidden="true">
+            <span class="kanji">一</span>
+            <span class="sheet-margin-rule"></span>
+            <span class="sheet-margin-label">Fold<br>01 / 04</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="fold-tabs" role="tablist" aria-label="Choose a fold">
+        <button class="fold-step active" type="button" role="tab" aria-selected="true" data-fold="resume" onclick="selectFold(this)">
+          <span class="fold-step-num">01</span><span class="fold-step-name">Resume</span><span class="fold-step-note">Face fold</span>
+        </button>
+        <button class="fold-step" type="button" role="tab" aria-selected="false" data-fold="concepts" onclick="selectFold(this)">
+          <span class="fold-step-num">02</span><span class="fold-step-name">Concepts</span><span class="fold-step-note">Mountain fold</span>
+        </button>
+        <button class="fold-step" type="button" role="tab" aria-selected="false" data-fold="interview" onclick="selectFold(this)">
+          <span class="fold-step-num">03</span><span class="fold-step-name">Mock interview</span><span class="fold-step-note">Valley fold</span>
+        </button>
+        <button class="fold-step" type="button" role="tab" aria-selected="false" data-fold="dashboard" onclick="selectFold(this)">
+          <span class="fold-step-num">04</span><span class="fold-step-name">Readiness</span><span class="fold-step-note">Bird base</span>
+        </button>
+      </div>
+
+      <p class="fold-caption">Explore the folds, then start with the one that fits today. No account required to try a mock interview.</p>
+    </div>
+
+    <section class="wrap loop-section">
+      <h2 class="display"><span class="h-num" aria-hidden="true">01</span>One sheet, four folds.</h2>
+      <p class="lede">Most prep tools hand you a pile of separate pages. PrepAI keeps one sheet: every practice answer, every reviewed card, and every resume edit folds into the same readiness picture.</p>
+
+      <div class="loop-grid">
+        <div class="loop-map" aria-hidden="true">
+          <svg viewBox="0 0 320 480" fill="none">
+            <path class="map-sheet" d="M40 30h240v420H40z"/>
+            <path class="map-spine" d="M40 30 280 450M280 30 40 450"/>
+            <path class="map-fold" d="M160 30v420M40 240h240"/>
+            <path class="map-route" d="M160 74v96M160 214v96M160 354v58"/>
+            <circle class="map-stop" cx="160" cy="62" r="7"/>
+            <circle class="map-stop" cx="160" cy="202" r="7"/>
+            <circle class="map-stop" cx="160" cy="342" r="7"/>
+            <circle class="map-stop map-stop-final" cx="160" cy="428" r="7"/>
+            <circle class="map-dot" cx="160" cy="202" r="3"/>
+            <text x="184" y="66">RESUME</text>
+            <text x="184" y="206">CONCEPTS</text>
+            <text x="184" y="346">INTERVIEW</text>
+            <text x="184" y="432">READINESS</text>
+            <text class="map-kanji" x="56" y="454">折</text>
+          </svg>
+        </div>
+
+        <ol class="loop-steps">
+          <li>
+            <span class="loop-num">01</span>
+            <div class="loop-body">
+              <h3>Make the resume legible.</h3>
+              <p>Write once, watch the preview build itself, then check the words a parser and a recruiter will actually see.</p>
+              <button class="text-link" type="button" onclick="showSection('resume')">Open the resume fold <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+            </div>
+          </li>
+          <li>
+            <span class="loop-num">02</span>
+            <div class="loop-body">
+              <h3>Study the gaps, not the whole internet.</h3>
+              <p>Pick a role and a level. PrepAI gives you the topics that role is tested on, with cards you can review in a sitting.</p>
+              <button class="text-link" type="button" onclick="showSection('concepts')">Open the concepts fold <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+            </div>
+          </li>
+          <li>
+            <span class="loop-num">03</span>
+            <div class="loop-body">
+              <h3>Say the answer out loud.</h3>
+              <p>A short run of questions, scored on relevance, depth, and clarity. Read the ideal answer after each one, not a week later.</p>
+              <button class="text-link" type="button" onclick="showSection('interview')">Open the interview fold <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+            </div>
+          </li>
+          <li>
+            <span class="loop-num">04</span>
+            <div class="loop-body">
+              <h3>See how folded you are.</h3>
+              <p>Readiness is honest: your resume completion, reviewed cards, and mock scores combined, with the next weak topic named.</p>
+              <button class="text-link" type="button" onclick="showSection('dashboard')">Open the readiness fold <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="wrap proof-section">
+      <div class="proof-copy">
+        <h2 class="display">See a fold before you make it.</h2>
+        <p class="lede">These are real cards and questions from PrepAI's built-in banks, not testimonials. The scoring you see is the same local scoring the mock interview uses.</p>
+        <p class="sample-note">Samples from the Frontend Developer bank. Your answers and progress stay in this browser.</p>
+      </div>
+
+      <div class="proof-samples">
+        <figure class="sample-card sample-flashcard">
+          <figcaption><span>Sample flashcard</span><span>Frontend · Foundation</span></figcaption>
+          <p class="sample-q">What are semantic HTML elements?</p>
+          <p class="sample-a">Elements like <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, and <code>&lt;article&gt;</code> that describe their content to browsers and screen readers, improving accessibility and SEO.</p>
+          <span class="sample-tab" aria-hidden="true">01</span>
+        </figure>
+
+        <figure class="sample-card sample-feedback">
+          <figcaption><span>Sample mock question</span><span>Frontend · Mid level</span></figcaption>
+          <p class="sample-q">Explain closures in JavaScript with an example.</p>
+          <div class="sample-scores">
+            <span>Relevance <strong>7</strong></span>
+            <span>Depth <strong>7</strong></span>
+            <span>Clarity <strong>8</strong></span>
+          </div>
+          <p class="sample-a">A closure keeps access to its outer scope after the outer function returns; a counter factory is the usual example. The ideal answer asks for the definition, an example, and the practical use.</p>
+          <span class="sample-tab" aria-hidden="true">02</span>
+        </figure>
+      </div>
+    </section>
+
+    <section class="close-band">
+      <svg class="close-crane" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-crane"></use></svg>
+      <h2>Start with the fold that fits today.</h2>
+      <p>A mock interview needs no account. A resume keeps everything in this browser. The sheet grows from there.</p>
+      <div class="close-actions">
+        <button class="btn btn-cream" type="button" onclick="showSection('interview')">Take a mock interview</button>
+        <button class="btn btn-outline-cream" type="button" onclick="showSection('resume')">Build the resume fold</button>
+      </div>
+    </section>
+  </section>
+
+  <section class="section" id="sec-resume">
+    <div class="wrap">
+      <header class="page-head">
+        <h2 class="page-title"><span class="h-num" aria-hidden="true">01</span>Resume, made legible.</h2>
+        <p class="page-lede">Write the resume once. The preview folds itself, the analysis names what is missing, and the score tells you what to fix next.</p>
+      </header>
+
+      <div class="target-role-bar">
+        <span class="target-role-label">Target role</span>
+        <div class="target-role-options" id="targetRoleOptions">
+          <button class="role-chip" type="button" data-role="frontend" onclick="selectTargetRole(this)">Frontend</button>
+          <button class="role-chip" type="button" data-role="backend" onclick="selectTargetRole(this)">Backend</button>
+          <button class="role-chip" type="button" data-role="fullstack" onclick="selectTargetRole(this)">Full stack</button>
+          <button class="role-chip" type="button" data-role="data" onclick="selectTargetRole(this)">Data science</button>
+          <button class="role-chip" type="button" data-role="devops" onclick="selectTargetRole(this)">DevOps</button>
+          <button class="role-chip" type="button" data-role="mobile" onclick="selectTargetRole(this)">Mobile</button>
+          <button class="role-chip" type="button" data-role="ml" onclick="selectTargetRole(this)">ML engineer</button>
+          <button class="role-chip" type="button" data-role="pm" onclick="selectTargetRole(this)">Product</button>
+        </div>
+      </div>
+
+      <div class="step-tabs" id="resumeTabs" role="tablist" aria-label="Resume sections">
+        <button class="step-tab active" type="button" role="tab" aria-selected="true" onclick="showResumeStep(0)"><span>01</span>Personal</button>
+        <button class="step-tab" type="button" role="tab" aria-selected="false" onclick="showResumeStep(1)"><span>02</span>Education</button>
+        <button class="step-tab" type="button" role="tab" aria-selected="false" onclick="showResumeStep(2)"><span>03</span>Experience</button>
+        <button class="step-tab" type="button" role="tab" aria-selected="false" onclick="showResumeStep(3)"><span>04</span>Projects</button>
+        <button class="step-tab" type="button" role="tab" aria-selected="false" onclick="showResumeStep(4)"><span>05</span>Skills</button>
+      </div>
+
+      <div class="resume-layout">
+        <div class="paper resume-form-col">
+          <div class="resume-step" id="rStep0">
+            <div class="form-stack">
+              <div class="field"><label for="r-name">Full name</label><input id="r-name" type="text" placeholder="John Doe" oninput="updatePreview()"></div>
+              <div class="field-row">
+                <div class="field"><label for="r-email">Email</label><input id="r-email" type="email" placeholder="john@example.com" oninput="updatePreview()"></div>
+                <div class="field"><label for="r-phone">Phone</label><input id="r-phone" type="tel" placeholder="+1 234 567 890" oninput="updatePreview()"></div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label for="r-linkedin">LinkedIn</label><input id="r-linkedin" type="text" placeholder="linkedin.com/in/johndoe" oninput="updatePreview()"></div>
+                <div class="field"><label for="r-github">GitHub or portfolio</label><input id="r-github" type="text" placeholder="github.com/johndoe" oninput="updatePreview()"></div>
+              </div>
+              <div class="field"><label for="r-summary">Professional summary</label><textarea id="r-summary" rows="4" placeholder="Results-driven software engineer with 3+ years of experience building scalable web applications..." oninput="updatePreview()"></textarea></div>
+            </div>
+          </div>
+
+          <div class="resume-step" id="rStep1" style="display:none">
+            <div class="form-stack">
+              <div class="field-row">
+                <div class="field"><label for="r-degree">Degree</label><input id="r-degree" type="text" placeholder="B.Tech in Computer Science" oninput="updatePreview()"></div>
+                <div class="field"><label for="r-university">University</label><input id="r-university" type="text" placeholder="State University" oninput="updatePreview()"></div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label for="r-year">Year</label><input id="r-year" type="text" placeholder="2020 - 2024" oninput="updatePreview()"></div>
+                <div class="field"><label for="r-gpa">GPA or percentage</label><input id="r-gpa" type="text" placeholder="3.8 / 4.0" oninput="updatePreview()"></div>
+              </div>
+              <div class="field"><label for="r-coursework">Relevant coursework</label><input id="r-coursework" type="text" placeholder="Data structures, algorithms, machine learning..." oninput="updatePreview()"></div>
+            </div>
+          </div>
+
+          <div class="resume-step" id="rStep2" style="display:none">
+            <div class="form-stack">
+              <div class="field-row">
+                <div class="field"><label for="r-jobtitle">Job title</label><input id="r-jobtitle" type="text" placeholder="Software Engineer Intern" oninput="updatePreview()"></div>
+                <div class="field"><label for="r-company">Company</label><input id="r-company" type="text" placeholder="Company name" oninput="updatePreview()"></div>
+              </div>
+              <div class="field"><label for="r-duration">Duration</label><input id="r-duration" type="text" placeholder="Jun 2023 - Aug 2023" oninput="updatePreview()"></div>
+              <div class="field">
+                <label for="r-jobdesc">Description <span class="field-hint">One bullet per line, start with a verb</span></label>
+                <textarea id="r-jobdesc" rows="5" placeholder="• Developed RESTful APIs serving 10K+ daily requests&#10;• Reduced page load time by 40% through lazy loading&#10;• Collaborated with a team of five to ship features on time" oninput="updatePreview()"></textarea>
+              </div>
+              <button class="btn btn-secondary btn-small" type="button" onclick="suggestActionVerbs()">Suggest action verbs</button>
+            </div>
+          </div>
+
+          <div class="resume-step" id="rStep3" style="display:none">
+            <div class="form-stack">
+              <div class="field"><label for="r-proj1name">Project one — name</label><input id="r-proj1name" type="text" placeholder="E-commerce platform" oninput="updatePreview()"></div>
+              <div class="field"><label for="r-proj1tech">Tech stack</label><input id="r-proj1tech" type="text" placeholder="React, Node.js, MongoDB, Stripe API" oninput="updatePreview()"></div>
+              <div class="field"><label for="r-proj1desc">Description</label><textarea id="r-proj1desc" rows="3" placeholder="• Built a full-stack storefront with 50+ product listings&#10;• Integrated Stripe for secure payment processing" oninput="updatePreview()"></textarea></div>
+              <div class="field"><label for="r-proj2name">Project two — name</label><input id="r-proj2name" type="text" placeholder="ML-powered chatbot" oninput="updatePreview()"></div>
+              <div class="field"><label for="r-proj2tech">Tech stack</label><input id="r-proj2tech" type="text" placeholder="Python, TensorFlow, Flask, Docker" oninput="updatePreview()"></div>
+              <div class="field"><label for="r-proj2desc">Description</label><textarea id="r-proj2desc" rows="3" placeholder="• Trained an NLP model to 92% accuracy&#10;• Deployed with Docker on AWS EC2" oninput="updatePreview()"></textarea></div>
+            </div>
+          </div>
+
+          <div class="resume-step" id="rStep4" style="display:none">
+            <div class="form-stack">
+              <div class="field"><label for="r-techskills">Technical skills <span class="field-hint">Comma separated</span></label><textarea id="r-techskills" rows="3" placeholder="JavaScript, TypeScript, Python, React, Node.js, PostgreSQL, Docker, Git, AWS..." oninput="updatePreview()"></textarea></div>
+              <div class="field"><label for="r-softskills">Soft skills</label><textarea id="r-softskills" rows="2" placeholder="Leadership, communication, problem solving, agile..." oninput="updatePreview()"></textarea></div>
+              <div class="field"><label for="r-certs">Certifications</label><textarea id="r-certs" rows="2" placeholder="AWS Certified Solutions Architect, Google Cloud Professional..." oninput="updatePreview()"></textarea></div>
+              <div class="field"><label for="r-languages">Languages</label><input id="r-languages" type="text" placeholder="English (fluent), Spanish (intermediate)" oninput="updatePreview()"></div>
+            </div>
+          </div>
+
+          <div class="resume-step-nav">
+            <button class="btn btn-secondary" type="button" id="prevStepBtn" onclick="changeStep(-1)" style="display:none"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg>Previous</button>
+            <button class="btn btn-primary" type="button" id="nextStepBtn" onclick="changeStep(1)">Next step<svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
+          </div>
+        </div>
+
+        <div class="resume-preview-col">
+          <div class="preview-toolbar">
+            <span class="preview-title">Live preview</span>
+            <div class="preview-actions">
+              <button class="btn btn-secondary btn-small" type="button" onclick="runAIAnalysis()">Analyze</button>
+              <button class="btn btn-primary btn-small" type="button" onclick="downloadResume()">Download PDF</button>
+            </div>
+          </div>
+          <div class="resume-preview" id="resumePreview">
+            <p class="preview-empty">Start filling in your details to see the live preview.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ai-panel" id="aiPanel" style="display:none;">
+        <div class="ai-panel-header">
+          <h3>Resume analysis</h3>
+          <button class="icon-btn" type="button" onclick="closeAIPanel()" aria-label="Close analysis"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+        </div>
+        <div class="ai-panel-body">
+          <div class="ai-score-section">
+            <div class="ats-score-num" id="atsScoreNum">0</div>
+            <div class="ats-score-info">
+              <h4>ATS readability</h4>
+              <p id="atsScoreLabel">Fill in your resume to get scored</p>
+            </div>
+            <div class="score-meter" role="img" aria-label="ATS readability score"><div class="score-meter-fill" id="atsScoreMeter"></div></div>
+          </div>
+          <div class="ai-suggestions-grid">
+            <div class="ai-suggestion-card" id="keywordCard"><h4>Keyword fit</h4><div id="keywordContent"><p class="ai-placeholder">Select a target role and fill your resume</p></div></div>
+            <div class="ai-suggestion-card" id="actionVerbCard"><h4>Action verbs</h4><div id="actionVerbContent"><p class="ai-placeholder">Add experience descriptions to get suggestions</p></div></div>
+            <div class="ai-suggestion-card" id="achievementCard"><h4>Measurable results</h4><div id="achievementContent"><p class="ai-placeholder">Describe your impact with numbers</p></div></div>
+            <div class="ai-suggestion-card" id="improvementCard"><h4>Next fixes</h4><div id="improvementContent"><p class="ai-placeholder">Complete more sections for personalized tips</p></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-overlay" id="verbModal" style="display:none;" onclick="if(event.target===this)closeVerbModal()">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="verbModalTitle">
+          <div class="modal-head">
+            <h3 id="verbModalTitle">Action verbs</h3>
+            <button class="icon-btn" type="button" onclick="closeVerbModal()" aria-label="Close action verbs"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+          </div>
+          <p class="modal-lede">Click a verb to copy it, then start your bullet with it.</p>
+          <div class="verb-categories" id="verbCategories"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="sec-concepts">
+    <div class="wrap">
+      <header class="page-head">
+        <h2 class="page-title"><span class="h-num" aria-hidden="true">02</span>The concepts your role actually tests.</h2>
+        <p class="page-lede">Choose a role and work a path from foundation to advanced. Each topic opens as a small stack of cards; reviewing a stack marks it on the readiness sheet.</p>
+      </header>
+
+      <div class="study-role-bar">
+        <span class="target-role-label">Study role</span>
+        <div class="study-role-grid" id="studyRoleGrid"></div>
+      </div>
+
+      <div class="study-container" id="studyContainer">
+        <div class="study-placeholder" id="studyPlaceholder">
+          <span class="study-placeholder-num" aria-hidden="true">02</span>
+          <h3>Choose a role to open its path.</h3>
+          <p>Foundation, intermediate, and advanced topics, each with cards you can review in a sitting.</p>
+        </div>
+        <div id="studyPath" style="display:none"></div>
+      </div>
+
+      <div class="modal-overlay" id="studyCardModal" style="display:none;" onclick="if(event.target===this)closeStudyCards()">
+        <div class="modal-card study-card-modal" role="dialog" aria-modal="true" aria-labelledby="studyCardTitle">
+          <div class="study-modal-header">
+            <div>
+              <h3 id="studyCardTitle"></h3>
+              <p id="studyCardDesc"></p>
+            </div>
+            <button class="icon-btn" type="button" onclick="closeStudyCards()" aria-label="Close flashcards"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+          </div>
+          <div class="flashcard-container">
+            <div class="flashcard" id="studyFlashcard" onclick="flipStudyCard()" role="button" tabindex="0" aria-label="Flip flashcard">
+              <div class="flashcard-face flashcard-front">
+                <p class="flashcard-kicker">Question</p>
+                <h3 id="studyCardQ">Question</h3>
+                <p class="flashcard-hint">Tap to reveal the answer</p>
+              </div>
+              <div class="flashcard-face flashcard-back">
+                <p class="flashcard-kicker">Answer</p>
+                <p id="studyCardA"></p>
+              </div>
+            </div>
+          </div>
+          <div class="card-nav">
+            <button class="btn btn-secondary btn-small" type="button" onclick="prevStudyCard()"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg>Previous</button>
+            <span class="card-counter" id="studyCardCounter"></span>
+            <button class="btn btn-secondary btn-small" type="button" onclick="nextStudyCard()">Next<svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="sec-interview">
+    <div class="wrap">
+      <header class="page-head">
+        <h2 class="page-title"><span class="h-num" aria-hidden="true">03</span>Say it out loud.</h2>
+        <p class="page-lede">Pick a role, a level, and a question domain. PrepAI asks a short run of questions, scores each answer on relevance, depth, and clarity, and shows the ideal answer while it is still fresh.</p>
+      </header>
+
+      <div class="interview-layout">
+        <div class="interview-setup" id="interviewSetup">
+          <div class="setup-group">
+            <span class="setup-label">Target role</span>
+            <div class="role-grid" id="roleGrid"></div>
+          </div>
+          <div class="setup-row">
+            <div class="setup-group">
+              <span class="setup-label">Experience level</span>
+              <div class="level-options" id="levelOptions">
+                <button class="level-chip" type="button" data-level="junior" onclick="selectLevel(this)">Junior · 0–2 yrs</button>
+                <button class="level-chip" type="button" data-level="mid" onclick="selectLevel(this)">Mid · 2–5 yrs</button>
+                <button class="level-chip" type="button" data-level="senior" onclick="selectLevel(this)">Senior · 5+ yrs</button>
+              </div>
+            </div>
+            <div class="setup-group">
+              <span class="setup-label">Question domain</span>
+              <div class="domain-options" id="domainOptions">
+                <button class="domain-chip active" type="button" data-domain="mixed" onclick="selectDomain(this)">Mixed</button>
+                <button class="domain-chip" type="button" data-domain="technical" onclick="selectDomain(this)">Technical</button>
+                <button class="domain-chip" type="button" data-domain="behavioral" onclick="selectDomain(this)">Behavioral</button>
+                <button class="domain-chip" type="button" data-domain="system-design" onclick="selectDomain(this)">System design</button>
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-wide" type="button" id="startInterviewBtn" onclick="startInterview()" disabled>Select a role to begin</button>
+          <p class="setup-note">No account needed. Voice input works in browsers that support speech recognition.</p>
+        </div>
+
+        <div id="interviewChat" style="display:none">
+          <div class="interview-topbar">
+            <h3 id="interviewRole"></h3>
+            <div class="interview-topbar-info">
+              <span class="interview-badge" id="interviewLevelBadge"></span>
+              <span class="interview-badge" id="interviewDomainBadge"></span>
+              <span class="interview-counter" id="interviewCounter">Q1/6</span>
+            </div>
+            <div class="voice-controls">
+              <button class="voice-toggle" type="button" id="voiceToggle" onclick="toggleVoiceMode()">
+                <svg class="icon" aria-hidden="true"><use href="#i-mic"></use></svg>
+                <span id="voiceLabel">Voice off</span>
+              </button>
+            </div>
+            <button class="btn btn-secondary btn-small" type="button" onclick="endInterview()">End interview</button>
+          </div>
+
+          <div class="interview-body">
+            <div class="chat-col">
+              <div class="chat-area" id="chatArea" aria-live="polite"></div>
+              <div class="chat-input-row">
+                <button class="mic-btn" type="button" id="micBtn" onclick="toggleMic()" aria-label="Hold to speak">
+                  <svg class="icon" aria-hidden="true"><use href="#i-mic"></use></svg>
+                </button>
+                <input type="text" id="chatInput" placeholder="Type your answer, or use the mic" onkeydown="if(event.key==='Enter')sendAnswer()" aria-label="Your answer">
+                <button class="btn btn-primary btn-small" type="button" onclick="sendAnswer()">Send<svg class="icon" aria-hidden="true"><use href="#i-send"></use></svg></button>
+              </div>
+              <div class="mic-status" id="micStatus" style="display:none">
+                <span class="mic-pulse" aria-hidden="true"></span>
+                <span id="micStatusText">Listening...</span>
+              </div>
+            </div>
+
+            <aside class="feedback-panel" id="feedbackPanel" aria-label="Answer feedback">
+              <div class="fb-placeholder" id="fbPlaceholder">
+                <span class="fb-placeholder-num" aria-hidden="true">03</span>
+                <p>Answer a question to see the score, feedback, ideal answer, and the criteria you hit here.</p>
+              </div>
+              <div id="fbContent" style="display:none">
+                <div class="fb-score-row" id="fbScoreRow"></div>
+                <div class="fb-section" id="fbFeedback"></div>
+                <div class="fb-section" id="fbIdealAnswer"></div>
+                <div class="fb-section" id="fbCriteria"></div>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <div id="sessionSummary" style="display:none">
+          <div class="summary-header">
+            <h3>Interview report</h3>
+            <div class="summary-meta" id="summaryMeta"></div>
+          </div>
+
+          <div class="summary-grid">
+            <div class="summary-overall" id="summaryOverall"></div>
+            <div class="summary-breakdown" id="summaryBreakdown"></div>
+          </div>
+
+          <div class="summary-section">
+            <h4 class="fb-section-title">Per-question breakdown</h4>
+            <div id="summaryQuestions"></div>
+          </div>
+          <div class="summary-section">
+            <h4 class="fb-section-title">Areas to improve</h4>
+            <div id="summaryImprovements"></div>
+          </div>
+          <div class="summary-section">
+            <h4 class="fb-section-title">Strengths</h4>
+            <div id="summaryStrengths"></div>
+          </div>
+
+          <div class="summary-actions">
+            <button class="btn btn-primary" type="button" onclick="startInterview()">Retry interview</button>
+            <button class="btn btn-secondary" type="button" onclick="endInterview()">Back to setup</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="sec-dashboard">
+    <div class="wrap">
+      <header class="dash-header">
+        <h2 class="page-title"><span class="h-num" aria-hidden="true">04</span>See the whole fold.</h2>
+        <p class="page-lede">Welcome back, <span id="dashUserName">Candidate</span>. You are preparing for <span id="dashUserRole" class="role-highlight">Full Stack</span>. Readiness is weighted from resume, concepts, and interviews.</p>
+      </header>
+
+      <div class="readiness-panel">
+        <div class="readiness-copy">
+          <span class="readiness-kicker">Readiness</span>
+          <span class="readiness-score" id="readinessScore">0%</span>
+          <p class="readiness-label" id="readinessLabel">Complete more activities to see your score</p>
+        </div>
+        <div class="readiness-meter" id="readinessMeter" role="img" aria-label="Readiness score"><span class="readiness-meter-fill"></span></div>
+        <p class="readiness-note">Resume 25% · Concepts 25% · Mocks 50%</p>
+      </div>
+
+      <div class="dash-grid">
+        <div class="dash-card">
+          <h3>Folds folded</h3>
+          <div class="dash-num" id="streakNum">0</div>
+          <p>activities in this session</p>
+        </div>
+        <div class="dash-card">
+          <h3>Resume</h3>
+          <p id="resumeStatus">Not started yet</p>
+          <div class="progress-line"><div class="progress-fill" id="resumeProgress" style="width:0%"></div></div>
+          <div class="progress-label"><span>Completion</span><span id="resumePercent">0%</span></div>
+        </div>
+        <div class="dash-card">
+          <h3>Concepts</h3>
+          <p><span id="conceptsDone">0</span> of <span id="conceptsTotal">0</span> cards reviewed</p>
+          <div class="progress-line"><div class="progress-fill" id="conceptsProgress" style="width:0%"></div></div>
+          <div class="progress-label"><span>Reviewed</span><span id="conceptsPercent">0%</span></div>
+        </div>
+        <div class="dash-card">
+          <h3>Mock interviews</h3>
+          <p><span id="interviewsDone">0</span> sessions completed</p>
+          <div class="progress-line"><div class="progress-fill" id="interviewsProgress" style="width:0%"></div></div>
+          <div class="progress-label"><span>This session</span><span>per-session run</span></div>
+        </div>
+      </div>
+
+      <div class="dash-grid dash-grid-wide">
+        <div class="dash-card chart-card">
+          <h3>Performance over time</h3>
+          <div class="chart-container">
+            <div class="chart-y-axis"><span>10</span><span>5</span><span>0</span></div>
+            <div class="chart-bars" id="performanceChart"></div>
+          </div>
+          <div class="chart-x-axis" id="performanceDates"></div>
+        </div>
+        <div class="dash-card">
+          <h3>Strengths</h3>
+          <ul class="insight-list strengths" id="strengthsList"><li class="placeholder">Complete an interview to see insights</li></ul>
+        </div>
+        <div class="dash-card">
+          <h3>Weaknesses</h3>
+          <ul class="insight-list weaknesses" id="weaknessesList"><li class="placeholder">Complete an interview to see insights</li></ul>
+        </div>
+      </div>
+
+      <div class="skillgap-section" id="skillGapSection">
+        <div class="skillgap-header">
+          <div>
+            <h3>Skill gap and study plan</h3>
+            <p>Compares the skills on your resume and your interview performance against the role you are targeting, then names the next topics to study.</p>
+          </div>
+          <button class="btn btn-primary btn-small" type="button" onclick="runSkillGapAnalysis()" id="runAnalysisBtn">Run analysis</button>
+        </div>
+
+        <div id="skillGapPlaceholder" class="skillgap-placeholder">
+          <span class="study-placeholder-num" aria-hidden="true">04</span>
+          <h4>Fill in your resume and complete at least one mock interview.</h4>
+          <p>Then run the analysis to see the gap and a prioritized study plan.</p>
+        </div>
+
+        <div id="skillGapResults" style="display:none">
+          <div class="sg-sources" id="sgSources"></div>
+          <div class="sg-grid">
+            <div class="sg-card"><h4 class="fb-section-title">Skills detected vs required</h4><div id="sgSkillBars"></div></div>
+            <div class="sg-card"><h4 class="fb-section-title">Gap summary</h4><div id="sgGapSummary"></div></div>
+          </div>
+          <div class="sg-card sg-plan-card">
+            <h4 class="fb-section-title">Your study plan</h4>
+            <p class="sg-plan-lede">Prioritized from your gaps. Start at the top.</p>
+            <div id="sgStudyPlan"></div>
+          </div>
+          <div class="sg-actions">
+            <button class="btn btn-primary" type="button" onclick="showSection('concepts')">Go to concepts</button>
+            <button class="btn btn-secondary" type="button" onclick="showSection('interview')">Practice again</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-brand"><svg class="brand-mark" aria-hidden="true"><use href="#i-crane"></use></svg><span>PrepAI — one sheet, four folds.</span></div>
+  <nav class="footer-nav" aria-label="Footer">
+    <a href="#" onclick="showSection('home'); return false;">The sheet</a>
+    <a href="#" onclick="showSection('resume'); return false;">Resume</a>
+    <a href="#" onclick="showSection('concepts'); return false;">Concepts</a>
+    <a href="#" onclick="showSection('interview'); return false;">Mock interview</a>
+    <a href="#" onclick="showSection('dashboard'); return false;">Readiness</a>
+  </nav>
+  <p class="footer-note">© 2026 PrepAI. Built for the entry-level fold.</p>
+</footer>
+
+<aside class="sidebar" id="sidebar" aria-label="Your profile">
   <div class="sidebar-header">
-    <h3>Profile</h3>
-    <button class="sidebar-close" onclick="toggleSidebar()" aria-label="Close sidebar">&times;</button>
+    <h3>Your profile</h3>
+    <button class="icon-btn" type="button" onclick="toggleSidebar()" aria-label="Close profile"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
   </div>
-
   <div class="sidebar-profile">
     <div class="sidebar-avatar" id="sidebarAvatar">?</div>
-    <div class="sidebar-user-name" id="sidebarUserName">Guest</div>
-    <div class="sidebar-user-email" id="sidebarUserEmail">Not signed in</div>
+    <div>
+      <div class="sidebar-user-name" id="sidebarUserName">Guest</div>
+      <div class="sidebar-user-email" id="sidebarUserEmail">Not signed in</div>
+    </div>
   </div>
-
   <div class="sidebar-section">
-    <div class="sidebar-label">Account</div>
-    <button class="sidebar-item" id="sidebarSignupBtn" onclick="toggleProfileModal(); toggleSidebar();">
-      <span class="sidebar-item-icon">👤</span>
-      <span id="navUserName">Sign Up / Login</span>
+    <span class="sidebar-label">Account</span>
+    <button class="sidebar-item" id="sidebarSignupBtn" type="button" onclick="toggleProfileModal(); toggleSidebar();">
+      <span class="sidebar-item-icon"><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg></span>
+      <span id="navUserName">Sign up or log in</span>
     </button>
-    <button class="sidebar-item" onclick="showSection('dashboard'); toggleSidebar();">
-      <span class="sidebar-item-icon">📊</span>
-      <span>Dashboard</span>
+    <button class="sidebar-item" type="button" onclick="showSection('dashboard'); toggleSidebar();">
+      <span class="sidebar-item-icon"><svg class="icon" aria-hidden="true"><use href="#i-crane"></use></svg></span>
+      <span>Readiness sheet</span>
     </button>
   </div>
-
   <div class="sidebar-section">
-    <div class="sidebar-label">Preferences</div>
-    <button class="sidebar-item" onclick="toggleTheme()">
-      <span class="sidebar-item-icon" id="sidebarThemeIcon">🌙</span>
-      <span id="sidebarThemeText">Dark Mode</span>
+    <span class="sidebar-label">Preferences</span>
+    <button class="sidebar-item" type="button" onclick="toggleTheme()">
+      <span class="sidebar-item-icon">
+        <svg class="icon icon-theme-moon" aria-hidden="true"><use href="#i-moon"></use></svg>
+        <svg class="icon icon-theme-sun" aria-hidden="true"><use href="#i-sun"></use></svg>
+      </span>
+      <span id="sidebarThemeText">Switch theme</span>
     </button>
   </div>
-
   <div class="sidebar-footer">
-    <button class="sidebar-logout" id="navLogoutBtn" onclick="logout()" style="display:none;">
-      <span class="sidebar-item-icon">🚪</span>
-      Logout
+    <button class="sidebar-logout" id="navLogoutBtn" type="button" onclick="logout()" style="display:none;">
+      <svg class="icon" aria-hidden="true"><use href="#i-logout"></use></svg>
+      Log out
     </button>
   </div>
 </aside>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
-<!-- ═══ Onboarding / Signup Modal ═══ -->
-<div class="modal-overlay" id="authModal">
-  <div class="modal-card auth-card fade-up visible">
+<div class="modal-overlay" id="authModal" onclick="if(event.target===this)toggleProfileModal()">
+  <div class="modal-card auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <div class="auth-tabs">
-      <button class="auth-tab active" id="tabSignup" onclick="setAuthMode('signup')">Sign Up</button>
-      <button class="auth-tab" id="tabLogin" onclick="setAuthMode('login')">Login</button>
+      <button class="auth-tab active" type="button" id="tabSignup" onclick="setAuthMode('signup')">Sign up</button>
+      <button class="auth-tab" type="button" id="tabLogin" onclick="setAuthMode('login')">Log in</button>
     </div>
 
     <div class="onboarding-header">
-      <div class="logo-large">⚡</div>
-      <h2 id="authTitle">Create Your Account</h2>
-      <p id="authDesc">Join 10,000+ candidates acing their interviews.</p>
+      <svg class="auth-mark" aria-hidden="true"><use href="#i-crane"></use></svg>
+      <h2 id="authTitle">Create your PrepAI profile</h2>
+      <p id="authDesc">Your prep is saved in this browser. Nothing leaves this device.</p>
     </div>
-    
+
     <div class="onboarding-form">
-      <!-- Step 1: Credentials -->
       <div id="authStep1">
-        <div class="form-group">
-          <label>Email Address</label>
-          <input type="email" id="a-email" placeholder="name@gmail.com">
-        </div>
-        <div class="form-group">
-          <label>Password</label>
-          <input type="password" id="a-password" placeholder="••••••••">
-        </div>
-        <button class="btn-primary" style="width:100%; margin-top:10px;" id="authMainBtn" onclick="handleAuth()">Continue 🚀</button>
+        <div class="field"><label for="a-email">Email address</label><input type="email" id="a-email" placeholder="name@example.com" autocomplete="email"></div>
+        <div class="field"><label for="a-password">Password</label><input type="password" id="a-password" placeholder="Choose a password you will remember" autocomplete="current-password"></div>
+        <button class="btn btn-primary btn-wide" type="button" id="authMainBtn" onclick="handleAuth()">Continue</button>
       </div>
 
-      <!-- Step 2: Profile (Only for Signup) -->
       <div id="authStep2" style="display:none">
-        <div class="form-group">
-          <label>Full Name</label>
-          <input type="text" id="p-name" placeholder="John Doe">
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>Target Role</label>
+        <div class="field"><label for="p-name">Full name</label><input type="text" id="p-name" placeholder="Your name"></div>
+        <div class="field-row">
+          <div class="field">
+            <label for="p-role">Target role</label>
             <select id="p-role">
               <option value="Frontend Developer">Frontend Developer</option>
               <option value="Backend Developer">Backend Developer</option>
@@ -122,601 +774,46 @@
               <option value="Product Manager">Product Manager</option>
             </select>
           </div>
-          <div class="form-group">
-            <label>Experience Level</label>
+          <div class="field">
+            <label for="p-experience">Experience level</label>
             <select id="p-experience">
-              <option value="junior">Entry Level / Junior</option>
-              <option value="mid">Mid-Level</option>
-              <option value="senior">Senior / Lead</option>
+              <option value="junior">Entry level or junior</option>
+              <option value="mid">Mid-level</option>
+              <option value="senior">Senior or lead</option>
             </select>
           </div>
         </div>
-        <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="completeOnboarding()">Finish Profile ✨</button>
+        <button class="btn btn-primary btn-wide" type="button" onclick="completeOnboarding()">Finish profile</button>
       </div>
 
-      <p class="onboarding-footer" id="authFooter">Already have an account? <a href="#" onclick="setAuthMode('login')">Login</a></p>
+      <p class="onboarding-footer" id="authFooter">Already have a profile? <a href="#" onclick="setAuthMode('login'); return false;">Log in</a></p>
     </div>
   </div>
 </div>
 
-<!-- ═══ Home Section ═══ -->
-<section class="section active" id="sec-home">
-  <div class="hero">
-    <div class="hero-bg">
-      <div class="orb orb-1"></div>
-      <div class="orb orb-2"></div>
-      <div class="orb orb-3"></div>
-    </div>
-    <div class="hero-content">
-      <div class="hero-badge"><span class="dot"></span> AI-Powered Platform</div>
-      <h1>Ace Every Interview<br>with <span class="grad">PrepAI</span></h1>
-      <p>From resume building to concept revision to mock interviews — your complete AI-powered interview preparation companion.</p>
-      <div class="hero-btns">
-        <button class="btn-primary" onclick="showSection('resume')">Build Your Resume</button>
-        <button class="btn-secondary" onclick="showSection('interview')">Try Mock Interview</button>
-      </div>
-      <div class="stats-row">
-        <div class="stat-card fade-up"><div class="num" data-count="10000">0</div><div class="label">Users Prepared</div></div>
-        <div class="stat-card fade-up"><div class="num" data-count="500">0</div><div class="label">Concept Cards</div></div>
-        <div class="stat-card fade-up"><div class="num" data-count="50">0</div><div class="label">Interview Roles</div></div>
-        <div class="stat-card fade-up"><div class="num" data-count="95">0</div><div class="label">Success Rate %</div></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Features -->
-  <div style="max-width:1200px;margin:80px auto 0;">
-    <div class="section-header fade-up">
-      <h2>Everything You Need to Succeed</h2>
-      <p>A comprehensive suite of AI-powered tools designed to maximize your interview readiness.</p>
-    </div>
-    <div class="features-grid">
-      <div class="feature-card fade-up" onclick="showSection('resume')">
-        <div class="feature-icon" style="background:rgba(124,58,237,0.15);color:#a78bfa;">📄</div>
-        <h3>Smart Resume Builder</h3>
-        <p>Create ATS-friendly resumes with AI suggestions. Real-time preview and multiple templates.</p>
-      </div>
-      <div class="feature-card fade-up" onclick="showSection('concepts')">
-        <div class="feature-icon" style="background:rgba(6,182,212,0.15);color:#22d3ee;">🧠</div>
-        <h3>Concept Revision</h3>
-        <p>Master key topics with interactive flashcards covering DSA, System Design, OOP, and more.</p>
-      </div>
-      <div class="feature-card fade-up" onclick="showSection('interview')">
-        <div class="feature-icon" style="background:rgba(244,114,182,0.15);color:#f472b6;">🎤</div>
-        <h3>Mock Interviews</h3>
-        <p>Practice with our AI interviewer. Get real-time feedback on your answers and communication.</p>
-      </div>
-      <div class="feature-card fade-up" onclick="showSection('dashboard')">
-        <div class="feature-icon" style="background:rgba(34,197,94,0.15);color:#4ade80;">📊</div>
-        <h3>Progress Dashboard</h3>
-        <p>Track your preparation journey with detailed analytics, streaks, and personalized tips.</p>
-      </div>
-      <div class="feature-card fade-up">
-        <div class="feature-icon" style="background:rgba(251,191,36,0.15);color:#fbbf24;">⚡</div>
-        <h3>AI Feedback Engine</h3>
-        <p>Receive instant, personalized feedback on your responses powered by advanced AI models.</p>
-      </div>
-      <div class="feature-card fade-up">
-        <div class="feature-icon" style="background:rgba(248,113,113,0.15);color:#f87171;">🎯</div>
-        <h3>Role-Specific Prep</h3>
-        <p>Tailored preparation paths for Frontend, Backend, Data Science, DevOps, and more.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ Resume Builder ═══ -->
-<section class="section" id="sec-resume">
-  <div class="section-header fade-up">
-    <h2>AI-Powered Resume Builder</h2>
-    <p>Build an ATS-optimized resume tailored to your target role with AI suggestions for improvement.</p>
-  </div>
-
-  <!-- Target Role Selector -->
-  <div class="target-role-bar fade-up">
-    <div class="target-role-label">🎯 Target Job Role</div>
-    <div class="target-role-options" id="targetRoleOptions">
-      <button class="role-chip" data-role="frontend" onclick="selectTargetRole(this)">Frontend Developer</button>
-      <button class="role-chip" data-role="backend" onclick="selectTargetRole(this)">Backend Developer</button>
-      <button class="role-chip" data-role="fullstack" onclick="selectTargetRole(this)">Full Stack Developer</button>
-      <button class="role-chip" data-role="data" onclick="selectTargetRole(this)">Data Scientist</button>
-      <button class="role-chip" data-role="devops" onclick="selectTargetRole(this)">DevOps Engineer</button>
-      <button class="role-chip" data-role="mobile" onclick="selectTargetRole(this)">Mobile Developer</button>
-      <button class="role-chip" data-role="ml" onclick="selectTargetRole(this)">ML Engineer</button>
-      <button class="role-chip" data-role="pm" onclick="selectTargetRole(this)">Product Manager</button>
-    </div>
-  </div>
-
-  <div class="step-tabs" id="resumeTabs">
-    <button class="step-tab active" onclick="showResumeStep(0)">① Personal Info</button>
-    <button class="step-tab" onclick="showResumeStep(1)">② Education</button>
-    <button class="step-tab" onclick="showResumeStep(2)">③ Experience</button>
-    <button class="step-tab" onclick="showResumeStep(3)">④ Projects</button>
-    <button class="step-tab" onclick="showResumeStep(4)">⑤ Skills</button>
-  </div>
-
-  <div class="resume-layout-3col">
-    <!-- Form Column -->
-    <div class="glass-card resume-form-col">
-      <!-- Step 0: Personal -->
-      <div class="resume-step" id="rStep0">
-        <div class="resume-form">
-          <div class="form-group"><label>Full Name</label><input id="r-name" placeholder="John Doe" oninput="updatePreview()"></div>
-          <div class="form-row">
-            <div class="form-group"><label>Email</label><input id="r-email" placeholder="john@example.com" oninput="updatePreview()"></div>
-            <div class="form-group"><label>Phone</label><input id="r-phone" placeholder="+1 234 567 890" oninput="updatePreview()"></div>
-          </div>
-          <div class="form-row">
-            <div class="form-group"><label>LinkedIn</label><input id="r-linkedin" placeholder="linkedin.com/in/johndoe" oninput="updatePreview()"></div>
-            <div class="form-group"><label>GitHub / Portfolio</label><input id="r-github" placeholder="github.com/johndoe" oninput="updatePreview()"></div>
-          </div>
-          <div class="form-group"><label>Professional Summary</label><textarea id="r-summary" placeholder="Results-driven software engineer with 3+ years of experience in building scalable web applications..." oninput="updatePreview()" rows="4"></textarea></div>
-        </div>
-      </div>
-      <!-- Step 1: Education -->
-      <div class="resume-step" id="rStep1" style="display:none">
-        <div class="resume-form">
-          <div class="form-row">
-            <div class="form-group"><label>Degree</label><input id="r-degree" placeholder="B.Tech in Computer Science" oninput="updatePreview()"></div>
-            <div class="form-group"><label>University</label><input id="r-university" placeholder="MIT" oninput="updatePreview()"></div>
-          </div>
-          <div class="form-row">
-            <div class="form-group"><label>Year</label><input id="r-year" placeholder="2020 - 2024" oninput="updatePreview()"></div>
-            <div class="form-group"><label>GPA / Percentage</label><input id="r-gpa" placeholder="3.8 / 4.0" oninput="updatePreview()"></div>
-          </div>
-          <div class="form-group"><label>Relevant Coursework</label><input id="r-coursework" placeholder="Data Structures, Algorithms, Machine Learning..." oninput="updatePreview()"></div>
-        </div>
-      </div>
-      <!-- Step 2: Experience -->
-      <div class="resume-step" id="rStep2" style="display:none">
-        <div class="resume-form">
-          <div class="form-row">
-            <div class="form-group"><label>Job Title</label><input id="r-jobtitle" placeholder="Software Engineer Intern" oninput="updatePreview()"></div>
-            <div class="form-group"><label>Company</label><input id="r-company" placeholder="Google" oninput="updatePreview()"></div>
-          </div>
-          <div class="form-group"><label>Duration</label><input id="r-duration" placeholder="Jun 2023 - Aug 2023" oninput="updatePreview()"></div>
-          <div class="form-group">
-            <label>Description <span class="ai-hint">💡 Use bullet points starting with action verbs</span></label>
-            <textarea id="r-jobdesc" placeholder="• Developed RESTful APIs serving 10K+ daily requests&#10;• Reduced page load time by 40% through lazy loading&#10;• Collaborated with a team of 5 to deliver features on time" oninput="updatePreview()" rows="5"></textarea>
-          </div>
-          <button class="btn-ai-suggest" onclick="suggestActionVerbs()">✨ Suggest Action Verbs</button>
-        </div>
-      </div>
-      <!-- Step 3: Projects -->
-      <div class="resume-step" id="rStep3" style="display:none">
-        <div class="resume-form">
-          <div class="form-group"><label>Project 1 — Name</label><input id="r-proj1name" placeholder="E-Commerce Platform" oninput="updatePreview()"></div>
-          <div class="form-group"><label>Tech Stack</label><input id="r-proj1tech" placeholder="React, Node.js, MongoDB, Stripe API" oninput="updatePreview()"></div>
-          <div class="form-group"><label>Description</label><textarea id="r-proj1desc" placeholder="• Built a full-stack e-commerce platform with 50+ product listings&#10;• Integrated Stripe for secure payment processing" oninput="updatePreview()" rows="3"></textarea></div>
-          <hr style="border-color:var(--border-glass);margin:16px 0;">
-          <div class="form-group"><label>Project 2 — Name</label><input id="r-proj2name" placeholder="ML-Powered Chatbot" oninput="updatePreview()"></div>
-          <div class="form-group"><label>Tech Stack</label><input id="r-proj2tech" placeholder="Python, TensorFlow, Flask, Docker" oninput="updatePreview()"></div>
-          <div class="form-group"><label>Description</label><textarea id="r-proj2desc" placeholder="• Trained an NLP model achieving 92% accuracy&#10;• Deployed using Docker on AWS EC2" oninput="updatePreview()" rows="3"></textarea></div>
-        </div>
-      </div>
-      <!-- Step 4: Skills -->
-      <div class="resume-step" id="rStep4" style="display:none">
-        <div class="resume-form">
-          <div class="form-group">
-            <label>Technical Skills <span class="ai-hint">💡 Add role-relevant keywords</span></label>
-            <textarea id="r-techskills" placeholder="JavaScript, TypeScript, Python, React, Node.js, PostgreSQL, Docker, Git, AWS..." oninput="updatePreview()" rows="3"></textarea>
-          </div>
-          <div class="form-group"><label>Soft Skills</label><textarea id="r-softskills" placeholder="Leadership, Communication, Problem Solving, Agile, Team Collaboration..." oninput="updatePreview()" rows="2"></textarea></div>
-          <div class="form-group"><label>Certifications</label><textarea id="r-certs" placeholder="AWS Certified Solutions Architect, Google Cloud Professional..." oninput="updatePreview()" rows="2"></textarea></div>
-          <div class="form-group"><label>Languages</label><input id="r-languages" placeholder="English (Fluent), Spanish (Intermediate)..." oninput="updatePreview()"></div>
-        </div>
-      </div>
-      <div class="resume-step-nav">
-        <button class="btn-secondary" id="prevStepBtn" onclick="changeStep(-1)" style="display:none">← Previous</button>
-        <button class="btn-primary" id="nextStepBtn" onclick="changeStep(1)">Next Step →</button>
-      </div>
-    </div>
-
-    <!-- Live Preview Column -->
-    <div class="resume-preview-col">
-      <div class="preview-toolbar">
-        <span class="preview-title">📄 Live Preview</span>
-        <div class="preview-actions">
-          <button class="btn-ai-analyze" onclick="runAIAnalysis()">🤖 AI Analysis</button>
-          <button class="btn-download" onclick="downloadResume()">⬇ Download PDF</button>
-        </div>
-      </div>
-      <div class="resume-preview" id="resumePreview">
-        <div style="text-align:center;color:#aaa;padding-top:200px;">
-          <p style="font-size:1.2rem;">Start filling in your details<br>to see the live preview ✨</p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- AI Suggestions Panel -->
-  <div class="ai-panel" id="aiPanel" style="display:none;">
-    <div class="ai-panel-header">
-      <h3>🤖 AI Resume Analysis</h3>
-      <button class="ai-panel-close" onclick="closeAIPanel()">✕</button>
-    </div>
-    <div class="ai-panel-body">
-      <!-- ATS Score -->
-      <div class="ai-score-section">
-        <div class="ats-score-ring" id="atsScoreRing">
-          <svg viewBox="0 0 120 120">
-            <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8"/>
-            <circle cx="60" cy="60" r="52" fill="none" stroke="url(#scoreGrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="327" id="scoreCircle" style="transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset 1.5s ease;"/>
-            <defs><linearGradient id="scoreGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs>
-          </svg>
-          <div class="ats-score-num" id="atsScoreNum">0</div>
-        </div>
-        <div class="ats-score-info">
-          <h4>ATS Compatibility Score</h4>
-          <p id="atsScoreLabel">Fill in your resume to get scored</p>
-        </div>
-      </div>
-
-      <!-- Suggestions Grid -->
-      <div class="ai-suggestions-grid">
-        <div class="ai-suggestion-card" id="keywordCard">
-          <h4>🔑 Keyword Optimization</h4>
-          <div id="keywordContent"><p class="ai-placeholder">Select a target role and fill your resume</p></div>
-        </div>
-        <div class="ai-suggestion-card" id="actionVerbCard">
-          <h4>💪 Action Verbs</h4>
-          <div id="actionVerbContent"><p class="ai-placeholder">Add experience descriptions to get suggestions</p></div>
-        </div>
-        <div class="ai-suggestion-card" id="achievementCard">
-          <h4>📈 Quantifiable Achievements</h4>
-          <div id="achievementContent"><p class="ai-placeholder">Describe your impact with numbers</p></div>
-        </div>
-        <div class="ai-suggestion-card" id="improvementCard">
-          <h4>✅ Improvement Tips</h4>
-          <div id="improvementContent"><p class="ai-placeholder">Complete more sections for personalized tips</p></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Action Verbs Modal -->
-  <div class="modal-overlay" id="verbModal" style="display:none;" onclick="if(event.target===this)closeVerbModal()">
-    <div class="modal-content glass-card">
-      <h3 style="margin-bottom:16px;">✨ Recommended Action Verbs</h3>
-      <p style="color:var(--text-secondary);font-size:0.88rem;margin-bottom:20px;">Click any verb to copy it. Use these to start your bullet points for stronger impact.</p>
-      <div class="verb-categories" id="verbCategories"></div>
-      <button class="btn-secondary" onclick="closeVerbModal()" style="margin-top:20px;width:100%;">Close</button>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ Concepts ═══ -->
-<section class="section" id="sec-concepts">
-  <div class="section-header fade-up">
-    <h2>Study Concepts & Topic Preparation</h2>
-    <p>Select your target role to get a curated, progressive learning path with key concepts and flashcards.</p>
-  </div>
-
-  <!-- Role Selector -->
-  <div class="study-role-bar fade-up">
-    <div class="study-role-label">📚 Select Your Role</div>
-    <div class="study-role-grid" id="studyRoleGrid"></div>
-  </div>
-
-  <!-- Learning Path Container -->
-  <div class="study-container" id="studyContainer">
-    <div class="study-placeholder" id="studyPlaceholder">
-      <div style="font-size:3rem;margin-bottom:16px;">📖</div>
-      <h3>Choose a role above to see your personalized learning path</h3>
-      <p style="color:var(--text-muted);margin-top:8px;">Each path includes Foundation → Intermediate → Advanced topics with flashcards</p>
-    </div>
-    <div id="studyPath" style="display:none"></div>
-  </div>
-
-  <!-- Flashcard Modal -->
-  <div class="modal-overlay" id="studyCardModal" style="display:none;" onclick="if(event.target===this)closeStudyCards()">
-    <div class="modal-content glass-card study-card-modal">
-      <div class="study-modal-header">
-        <div>
-          <h3 id="studyCardTitle"></h3>
-          <p id="studyCardDesc" style="color:var(--text-muted);font-size:0.85rem;margin-top:4px;"></p>
-        </div>
-        <button class="ai-panel-close" onclick="closeStudyCards()">✕</button>
-      </div>
-      <div class="flashcard-container">
-        <div class="flashcard" id="studyFlashcard" onclick="flipStudyCard()">
-          <div class="flashcard-face flashcard-front">
-            <h3 id="studyCardQ">Question</h3>
-            <p style="color:var(--text-muted);font-size:0.85rem;margin-top:8px;">🔄 Click to reveal answer</p>
-          </div>
-          <div class="flashcard-face flashcard-back">
-            <h3>Answer</h3>
-            <p id="studyCardA"></p>
-          </div>
-        </div>
-      </div>
-      <div class="card-nav" style="margin-top:20px;">
-        <button onclick="prevStudyCard()">← Previous</button>
-        <span class="card-counter" id="studyCardCounter" style="margin:0;padding:8px 16px;"></span>
-        <button onclick="nextStudyCard()">Next →</button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ Mock Interview ═══ -->
-<section class="section" id="sec-interview">
-  <div class="section-header fade-up">
-    <h2>AI Mock Interview</h2>
-    <p>Configure your interview, practice with AI-generated questions, and get detailed feedback with ideal answers.</p>
-  </div>
-  <div class="interview-layout">
-    <!-- Setup Panel -->
-    <div class="interview-setup" id="interviewSetup">
-      <div class="setup-group">
-        <label class="setup-label">🎯 Target Role</label>
-        <div class="role-grid" id="roleGrid"></div>
-      </div>
-      <div class="setup-row">
-        <div class="setup-group">
-          <label class="setup-label">📊 Experience Level</label>
-          <div class="level-options" id="levelOptions">
-            <button class="level-chip" data-level="junior" onclick="selectLevel(this)">Junior (0-2 yrs)</button>
-            <button class="level-chip" data-level="mid" onclick="selectLevel(this)">Mid (2-5 yrs)</button>
-            <button class="level-chip" data-level="senior" onclick="selectLevel(this)">Senior (5+ yrs)</button>
-          </div>
-        </div>
-        <div class="setup-group">
-          <label class="setup-label">📂 Question Domain</label>
-          <div class="domain-options" id="domainOptions">
-            <button class="domain-chip active" data-domain="mixed" onclick="selectDomain(this)">Mixed</button>
-            <button class="domain-chip" data-domain="technical" onclick="selectDomain(this)">Technical</button>
-            <button class="domain-chip" data-domain="behavioral" onclick="selectDomain(this)">Behavioral</button>
-            <button class="domain-chip" data-domain="system-design" onclick="selectDomain(this)">System Design</button>
-          </div>
-        </div>
-      </div>
-      <button class="btn-primary" id="startInterviewBtn" onclick="startInterview()" disabled>Select a Role to Begin</button>
-    </div>
-
-    <!-- Interview Active -->
-    <div id="interviewChat" style="display:none">
-      <div class="interview-topbar">
-        <h3 id="interviewRole"></h3>
-        <div class="interview-topbar-info">
-          <span class="interview-badge" id="interviewLevelBadge"></span>
-          <span class="interview-badge" id="interviewDomainBadge"></span>
-          <span class="interview-counter" id="interviewCounter">Q1/6</span>
-        </div>
-        <div class="voice-controls">
-          <button class="voice-toggle" id="voiceToggle" onclick="toggleVoiceMode()" title="Toggle voice mode">
-            <span id="voiceIcon">🔇</span>
-            <span id="voiceLabel">Voice Off</span>
-          </button>
-        </div>
-        <button class="btn-secondary" onclick="endInterview()" style="padding:8px 20px;font-size:0.85rem;">End Interview</button>
-      </div>
-
-      <div class="interview-body">
-        <!-- Chat Column -->
-        <div class="chat-col">
-          <div class="chat-area" id="chatArea"></div>
-          <div class="chat-input-row">
-            <button class="mic-btn" id="micBtn" onclick="toggleMic()" title="Hold to speak">
-              <span id="micIcon">🎤</span>
-            </button>
-            <input type="text" id="chatInput" placeholder="Type or tap 🎤 to speak..." onkeydown="if(event.key==='Enter')sendAnswer()">
-            <button onclick="sendAnswer()">Send</button>
-          </div>
-          <div class="mic-status" id="micStatus" style="display:none">
-            <div class="mic-pulse"></div>
-            <span id="micStatusText">Listening...</span>
-          </div>
-        </div>
-        <!-- Feedback Panel -->
-        <div class="feedback-panel" id="feedbackPanel">
-          <div class="fb-placeholder" id="fbPlaceholder">
-            <div style="font-size:2rem;margin-bottom:12px;">💡</div>
-            <p>Answer a question to see AI feedback, the ideal answer, and evaluation criteria here.</p>
-          </div>
-          <div id="fbContent" style="display:none">
-            <div class="fb-score-row" id="fbScoreRow"></div>
-            <div class="fb-section" id="fbFeedback"></div>
-            <div class="fb-section" id="fbIdealAnswer"></div>
-            <div class="fb-section" id="fbCriteria"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Session Summary Report -->
-    <div id="sessionSummary" style="display:none">
-      <div class="summary-header">
-        <h3>📊 Interview Performance Report</h3>
-        <div class="summary-meta" id="summaryMeta"></div>
-      </div>
-
-      <div class="summary-grid">
-        <div class="summary-overall" id="summaryOverall"></div>
-        <div class="summary-breakdown" id="summaryBreakdown"></div>
-      </div>
-
-      <div class="summary-section">
-        <h4 class="fb-section-title">📋 Per-Question Breakdown</h4>
-        <div id="summaryQuestions"></div>
-      </div>
-
-      <div class="summary-section">
-        <h4 class="fb-section-title">🎯 Areas of Improvement</h4>
-        <div id="summaryImprovements"></div>
-      </div>
-
-      <div class="summary-section">
-        <h4 class="fb-section-title">💪 Strengths</h4>
-        <div id="summaryStrengths"></div>
-      </div>
-
-      <div class="summary-actions">
-        <button class="btn-primary" onclick="startInterview()">🔄 Retry Interview</button>
-        <button class="btn-secondary" onclick="endInterview()">← Back to Setup</button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ Dashboard ═══ -->
-<section class="section" id="sec-dashboard">
-  <div class="dash-header fade-up">
-    <h1>Welcome back, <span id="dashUserName">Candidate</span>! 👋</h1>
-    <p>Targeting <span id="dashUserRole" class="role-highlight">Full Stack</span> role. Your current readiness is being tracked.</p>
-  </div>
-  <div class="dash-grid">
-    <div class="dash-card fade-up">
-      <h3>🔥 Current Streak</h3>
-      <div class="streak-num" id="streakNum">0</div>
-      <p style="color:var(--text-secondary);font-size:0.88rem;">days in a row</p>
-    </div>
-    <div class="dash-card fade-up">
-      <h3>📄 Resume Status</h3>
-      <p style="color:var(--text-secondary);font-size:0.92rem;" id="resumeStatus">Not started yet</p>
-      <div class="progress-bar"><div class="progress-fill" id="resumeProgress" style="width:0%"></div></div>
-      <div class="progress-label"><span>Completion</span><span id="resumePercent">0%</span></div>
-    </div>
-    <div class="dash-card fade-up">
-      <h3>🧠 Concepts Mastered</h3>
-      <p style="color:var(--text-secondary);font-size:0.92rem;"><span id="conceptsDone">0</span> / <span id="conceptsTotal">0</span> cards reviewed</p>
-      <div class="progress-bar"><div class="progress-fill" id="conceptsProgress" style="width:0%"></div></div>
-      <div class="progress-label"><span>Progress</span><span id="conceptsPercent">0%</span></div>
-    </div>
-    <div class="dash-card fade-up">
-      <h3>🎤 Mock Interviews</h3>
-      <p style="color:var(--text-secondary);font-size:0.92rem;"><span id="interviewsDone">0</span> sessions completed</p>
-      <div class="progress-bar"><div class="progress-fill" id="interviewsProgress" style="width:0%;background:var(--gradient-2)"></div></div>
-    </div>
-  </div>
-
-  <!-- Performance Analytics Section -->
-  <div class="dash-grid" style="margin-top: 24px;">
-    <div class="dash-card fade-up">
-      <h3>🎯 Readiness Score</h3>
-      <div class="readiness-gauge">
-        <svg viewBox="0 0 100 100">
-          <defs>
-            <linearGradient id="readinessGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="var(--accent-1)" />
-              <stop offset="100%" stop-color="var(--accent-2)" />
-            </linearGradient>
-          </defs>
-          <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8"/>
-          <circle cx="50" cy="50" r="45" fill="none" stroke="url(#readinessGrad)" stroke-width="8" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283" id="readinessCircle"/>
-        </svg>
-        <div class="readiness-num" id="readinessScore">0%</div>
-      </div>
-      <p style="text-align:center;font-size:0.85rem;color:var(--text-muted);margin-top:12px;" id="readinessLabel">Complete more activities to see your score</p>
-    </div>
-
-    <div class="dash-card fade-up" style="grid-column: span 2;">
-      <h3>📈 Performance Over Time</h3>
-      <div class="chart-container">
-        <div class="chart-y-axis">
-          <span>10</span><span>5</span><span>0</span>
-        </div>
-        <div class="chart-bars" id="performanceChart">
-          <div class="chart-placeholder">Complete mock interviews to see your progress chart</div>
-        </div>
-      </div>
-      <div class="chart-x-axis" id="performanceDates"></div>
-    </div>
-
-    <div class="dash-card fade-up">
-      <h3>💪 Strengths</h3>
-      <ul class="insight-list strengths" id="strengthsList">
-        <li class="placeholder">Complete an interview to see insights</li>
-      </ul>
-    </div>
-
-    <div class="dash-card fade-up">
-      <h3>📉 Weaknesses</h3>
-      <ul class="insight-list weaknesses" id="weaknessesList">
-        <li class="placeholder">Complete an interview to see insights</li>
-      </ul>
-    </div>
-  </div>
-
-  <!-- Skill Gap Analysis Section -->
-  <div class="skillgap-section fade-up" id="skillGapSection">
-    <div class="skillgap-header">
-      <div>
-        <h3>🔍 Skill Gap Analysis & Personalized Study Plan</h3>
-        <p>Analyzes your resume skills and interview performance to identify gaps and create a prioritized study plan.</p>
-      </div>
-      <button class="btn-primary" onclick="runSkillGapAnalysis()" id="runAnalysisBtn">🧠 Run Analysis</button>
-    </div>
-
-    <div id="skillGapPlaceholder" class="skillgap-placeholder">
-      <div style="font-size:2.5rem;margin-bottom:12px;">📊</div>
-      <h4>Fill in your resume and complete at least 1 mock interview</h4>
-      <p>Then click "Run Analysis" to see your personalized skill gap report and study plan.</p>
-    </div>
-
-    <div id="skillGapResults" style="display:none">
-      <!-- Data Sources -->
-      <div class="sg-sources" id="sgSources"></div>
-
-      <!-- Skill Gap Radar -->
-      <div class="sg-grid">
-        <div class="sg-card">
-          <h4 class="fb-section-title">🎯 Skills Detected vs Required</h4>
-          <div id="sgSkillBars"></div>
-        </div>
-        <div class="sg-card">
-          <h4 class="fb-section-title">📉 Gap Summary</h4>
-          <div id="sgGapSummary"></div>
-        </div>
-      </div>
-
-      <!-- Personalized Study Plan -->
-      <div class="sg-card" style="margin-top:16px;">
-        <h4 class="fb-section-title">📚 Your Personalized Study Plan</h4>
-        <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:16px;">Prioritized topics based on your skill gaps. Focus on high-priority items first.</p>
-        <div id="sgStudyPlan"></div>
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="sg-actions">
-        <button class="btn-primary" onclick="showSection('concepts')">📖 Go to Study Concepts</button>
-        <button class="btn-secondary" onclick="showSection('interview')">🎤 Practice Mock Interview</button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ Footer ═══ -->
-<footer class="footer">
-  <p>© 2026 PrepAI — Built with ⚡ to help you ace every interview.</p>
-</footer>
-
-<!-- ═══ AI Career Assistant (Chatbot) ═══ -->
 <div class="ai-assistant-wrapper" id="aiAssistant">
-  <div class="ai-assistant-window" id="aiWindow">
+  <div class="ai-assistant-window" id="aiWindow" aria-label="PrepAI coach">
     <div class="ai-window-header">
       <div class="ai-header-info">
-        <div class="ai-avatar">🤖</div>
+        <div class="ai-avatar">PA</div>
         <div>
-          <h4>PrepAI Coach</h4>
-          <span class="online-tag">Online</span>
+          <h3>PrepAI coach</h3>
+          <span class="online-tag">Local assistant</span>
         </div>
       </div>
-      <button class="ai-close-btn" onclick="toggleAI()">&times;</button>
+      <button class="icon-btn" type="button" onclick="toggleAI()" aria-label="Close coach"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
     </div>
     <div class="ai-chat-messages" id="aiMessages">
-      <div class="ai-msg bot">
-        Hello! I'm your AI Career Coach. Ask me anything about your target role, interview tips, or how to use PrepAI!
-      </div>
+      <div class="ai-msg bot">Ask me about your target role, how to use a fold, or what to fix first. With the local server running, answers come from your configured AI provider; otherwise a short offline reply appears.</div>
     </div>
     <div class="ai-chat-input">
-      <input type="text" id="aiInput" placeholder="Ask a question..." onkeypress="if(event.key==='Enter') sendAIMessage()">
-      <button class="ai-send-btn" onclick="sendAIMessage()">🚀</button>
+      <input type="text" id="aiInput" placeholder="Ask the coach" onkeydown="if(event.key==='Enter') sendAIMessage()" aria-label="Ask the coach">
+      <button class="icon-btn ai-send" type="button" onclick="sendAIMessage()" aria-label="Send"><svg class="icon" aria-hidden="true"><use href="#i-send"></use></svg></button>
     </div>
   </div>
-  <button class="ai-toggle-btn" onclick="toggleAI()">
-    <span class="ai-btn-icon">💬</span>
-    <span class="ai-btn-text">Ask AI Coach</span>
+  <button class="ai-toggle-btn" type="button" onclick="toggleAI()" aria-label="Ask the coach">
+    <svg class="icon" aria-hidden="true"><use href="#i-crane"></use></svg>
+    <span>Ask the coach</span>
   </button>
 </div>
 

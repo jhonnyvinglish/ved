@@ -6,6 +6,14 @@
 let currentSection = 'home';
 let userProfile = null;
 
+const SECTION_META = {
+  home:      { num: '00', title: 'The sheet',      fold: null },
+  resume:    { num: '01', title: 'Resume',         fold: 0 },
+  concepts:  { num: '02', title: 'Concepts',       fold: 1 },
+  interview: { num: '03', title: 'Mock interview', fold: 2 },
+  dashboard: { num: '04', title: 'Readiness',      fold: 3 }
+};
+
 function showSection(name) {
   const section = document.getElementById('sec-' + name);
   if (!section) return;
@@ -15,6 +23,19 @@ function showSection(name) {
   
   document.querySelectorAll('.nav-links a').forEach(a => {
     a.classList.toggle('active', a.dataset.section === name);
+  });
+
+  const meta = SECTION_META[name] || SECTION_META.home;
+  const stepEl = document.getElementById('topbarStep');
+  const titleEl = document.getElementById('topbarTitle');
+  const numEl = document.getElementById('railCurrentNum');
+  const labelEl = document.getElementById('railCurrentLabel');
+  if (stepEl) stepEl.textContent = meta.num;
+  if (titleEl) titleEl.textContent = meta.title;
+  if (numEl) numEl.textContent = meta.num;
+  if (labelEl) labelEl.textContent = meta.title;
+  document.querySelectorAll('.rail-ticks span').forEach((tick, i) => {
+    tick.classList.toggle('active', meta.fold === i);
   });
   
   currentSection = name;
@@ -29,7 +50,61 @@ function showSection(name) {
   }, 100);
 
   if (name === 'dashboard') updateDashboard();
-  if (name === 'home') animateCounters();
+}
+
+// ── Fold hero (landing sheet) ──
+const FOLDS = {
+  resume: {
+    num: '01', term: 'Face fold', name: 'Resume', kanji: '一',
+    desc: 'Build an ATS-ready resume with a live preview, keyword checks, and a score you can act on.'
+  },
+  concepts: {
+    num: '02', term: 'Mountain fold', name: 'Concepts', kanji: '二',
+    desc: 'Pick a role and work the topics it is tested on, as cards you can review in a sitting.'
+  },
+  interview: {
+    num: '03', term: 'Valley fold', name: 'Mock interview', kanji: '三',
+    desc: 'A short run of questions, scored on relevance, depth, and clarity, with the ideal answer while it is fresh.'
+  },
+  dashboard: {
+    num: '04', term: 'Bird base', name: 'Readiness', kanji: '四',
+    desc: 'A readiness sheet built from your resume, reviewed cards, and mock scores, with the next gap named.'
+  }
+};
+
+function selectFold(el) {
+  const key = el.dataset.fold;
+  const fold = FOLDS[key];
+  if (!fold) return;
+
+  const sheet = document.getElementById('foldSheet');
+  if (sheet) sheet.dataset.fold = key;
+
+  document.querySelectorAll('.fold-step').forEach(step => {
+    const active = step === el;
+    step.classList.toggle('active', active);
+    step.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+
+  const set = (id, value) => {
+    const node = document.getElementById(id);
+    if (node) node.textContent = value;
+  };
+  set('foldPreviewNum', fold.num);
+  set('foldPreviewTerm', fold.term);
+  set('foldPreviewTitle', fold.name);
+  set('foldPreviewDesc', fold.desc);
+  set('foldPreviewAction', 'Open fold ' + fold.num + ' · ' + fold.name);
+
+  const kanji = document.querySelector('.sheet-margin .kanji');
+  const label = document.querySelector('.sheet-margin-label');
+  if (kanji) kanji.textContent = fold.kanji;
+  if (label) label.innerHTML = 'Fold<br>' + fold.num + ' / 04';
+}
+
+function openActiveFold() {
+  const sheet = document.getElementById('foldSheet');
+  showSection(sheet ? sheet.dataset.fold : 'resume');
 }
 
 // ── Onboarding & Profile ──
@@ -44,17 +119,14 @@ function setAuthMode(mode) {
   authMode = mode;
   const isSignup = mode === 'signup';
   
-  document.getElementById('authTitle').textContent = isSignup ? 'Create Your Account' : 'Welcome Back';
-  document.getElementById('authDesc').textContent = isSignup ? 'Join 10,000+ candidates acing their interviews.' : 'Login to continue your preparation.';
-  document.getElementById('authMainBtn').textContent = isSignup ? 'Continue 🚀' : 'Login 🔐';
-  document.getElementById('authFooter').innerHTML = isSignup ? 
-    (isSignup ? 'Already have an account? <a href="#" onclick="setAuthMode(\'login\')">Login</a>' : 'New to PrepAI? <a href="#" onclick="setAuthMode(\'signup\')">Sign Up</a>') : 
-    (isSignup ? 'Already have an account? <a href="#" onclick="setAuthMode(\'login\')">Login</a>' : 'New to PrepAI? <a href="#" onclick="setAuthMode(\'signup\')">Sign Up</a>');
-  
-  // Fixed footer logic
-  document.getElementById('authFooter').innerHTML = isSignup ? 
-    'Already have an account? <a href="#" onclick="setAuthMode(\'login\')">Login</a>' : 
-    'New to PrepAI? <a href="#" onclick="setAuthMode(\'signup\')">Sign Up</a>';
+  document.getElementById('authTitle').textContent = isSignup ? 'Create your prep profile' : 'Pick up where you left off';
+  document.getElementById('authDesc').textContent = isSignup
+    ? 'Your profile and progress are saved in this browser. Nothing is sent anywhere.'
+    : 'Your saved profile is stored locally in this browser.';
+  document.getElementById('authMainBtn').textContent = isSignup ? 'Continue' : 'Log in';
+  document.getElementById('authFooter').innerHTML = isSignup ?
+    'Already have a profile? <a href="#" onclick="setAuthMode(\'login\'); return false;">Log in</a>' :
+    'New here? <a href="#" onclick="setAuthMode(\'signup\'); return false;">Create a profile</a>';
 
   document.getElementById('tabSignup').classList.toggle('active', isSignup);
   document.getElementById('tabLogin').classList.toggle('active', !isSignup);
@@ -88,7 +160,7 @@ function handleAuth() {
   } else {
     document.getElementById('authStep1').style.display = 'none';
     document.getElementById('authStep2').style.display = 'block';
-    document.getElementById('authTitle').textContent = 'Complete Your Profile';
+    document.getElementById('authTitle').textContent = 'Complete your profile';
   }
 }
 
@@ -126,8 +198,8 @@ function loginSuccess() {
   showSection('dashboard');
   
   const toast = document.createElement('div');
-  toast.className = 'toast fade-up visible';
-  toast.innerHTML = `Welcome, ${userProfile.name}! 🚀`;
+  toast.className = 'toast';
+  toast.textContent = 'Welcome, ' + userProfile.name + '.';
   document.body.appendChild(toast);
   setTimeout(() => toast.remove(), 3000);
 }
@@ -149,7 +221,7 @@ function clearAllFormFields() {
   });
   // Reset resume preview
   const preview = document.getElementById('resumePreview');
-  if (preview) preview.innerHTML = '<div style="text-align:center;color:#aaa;padding-top:200px;"><p style="font-size:1.2rem;">Start filling in your details<br>to see the live preview ✨</p></div>';
+  if (preview) preview.innerHTML = '<p class="preview-empty">Start filling in your details to see the live preview.</p>';
 }
 
 function logout() {
@@ -167,7 +239,7 @@ function logout() {
 
 
   // 5. Reset sidebar UI
-  document.getElementById('navUserName').textContent = 'Sign Up / Login';
+  document.getElementById('navUserName').textContent = 'Sign up or log in';
   document.getElementById('navLogoutBtn').style.display = 'none';
   syncSidebarProfile();
   // Close sidebar if open
@@ -266,7 +338,7 @@ function syncSidebarProfile() {
     avatar.textContent = initials;
     avatarTrigger.textContent = initials;
     nameEl.textContent = profile.name;
-    emailEl.textContent = profile.email || 'No email';
+    emailEl.textContent = (currentUser && currentUser.email) || 'Stored locally';
   } else {
     avatar.textContent = '?';
     avatarTrigger.textContent = '?';
@@ -275,68 +347,41 @@ function syncSidebarProfile() {
   }
 }
 
-// ── Theme Toggle ──
+// ── Theme Toggle (day sheet is the default) ──
+function applyThemeState() {
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const btn = document.getElementById('themeToggleBtn');
+  const sidebarText = document.getElementById('sidebarThemeText');
+  if (btn) btn.setAttribute('aria-label', dark ? 'Switch to day sheet' : 'Switch to night sheet');
+  if (sidebarText) sidebarText.textContent = dark ? 'Night sheet' : 'Day sheet';
+}
+
 function toggleTheme() {
   const root = document.documentElement;
-  const btn = document.getElementById('themeToggleBtn');
-  const isLight = root.getAttribute('data-theme') === 'light';
+  const dark = root.getAttribute('data-theme') === 'dark';
 
-  if (isLight) {
+  if (dark) {
     root.removeAttribute('data-theme');
-    btn.textContent = '🌙';
-    localStorage.setItem('prepai_theme', 'dark');
-  } else {
-    root.setAttribute('data-theme', 'light');
-    btn.textContent = '☀️';
     localStorage.setItem('prepai_theme', 'light');
+  } else {
+    root.setAttribute('data-theme', 'dark');
+    localStorage.setItem('prepai_theme', 'dark');
   }
-
-  // Sync sidebar theme text
-  const sidebarIcon = document.getElementById('sidebarThemeIcon');
-  const sidebarText = document.getElementById('sidebarThemeText');
-  if (sidebarIcon && sidebarText) {
-    const nowLight = root.getAttribute('data-theme') === 'light';
-    sidebarIcon.textContent = nowLight ? '☀️' : '🌙';
-    sidebarText.textContent = nowLight ? 'Light Mode' : 'Dark Mode';
-  }
+  applyThemeState();
 }
 
 // Apply saved theme on load
 (function initTheme() {
-  const saved = localStorage.getItem('prepai_theme');
-  if (saved === 'light') {
-    document.documentElement.setAttribute('data-theme', 'light');
-    const btn = document.getElementById('themeToggleBtn');
-    if (btn) btn.textContent = '☀️';
-    const sIcon = document.getElementById('sidebarThemeIcon');
-    const sText = document.getElementById('sidebarThemeText');
-    if (sIcon) sIcon.textContent = '☀️';
-    if (sText) sText.textContent = 'Light Mode';
+  if (localStorage.getItem('prepai_theme') === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
   }
+  applyThemeState();
 })();
 
 // Navbar scroll effect
 window.addEventListener('scroll', () => {
   document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
 });
-
-// ── Counter Animation ──
-function animateCounters() {
-  document.querySelectorAll('.stat-card .num').forEach(el => {
-    const target = parseInt(el.dataset.count);
-    const duration = 2000;
-    const start = performance.now();
-    el.textContent = '0';
-
-    function tick(now) {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      el.textContent = Math.floor(target * eased).toLocaleString() + (target === 95 ? '%' : '+');
-      if (progress < 1) requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-  });
-}
 
 // ── Intersection Observer for fade-up ──
 const observer = new IntersectionObserver((entries) => {
@@ -383,7 +428,9 @@ function showResumeStep(step) {
   document.querySelectorAll('.resume-step').forEach((s, i) => s.style.display = i === step ? 'block' : 'none');
   document.querySelectorAll('.step-tab').forEach((t, i) => t.classList.toggle('active', i === step));
   document.getElementById('prevStepBtn').style.display = step > 0 ? 'inline-block' : 'none';
-  document.getElementById('nextStepBtn').textContent = step < TOTAL_STEPS - 1 ? 'Next Step →' : '✨ Finish & Analyze';
+  document.getElementById('nextStepBtn').innerHTML = step < TOTAL_STEPS - 1
+    ? 'Next step<svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg>'
+    : 'Finish &amp; analyze';
 }
 
 function changeStep(dir) {
@@ -415,7 +462,10 @@ function updatePreview() {
   const p2name = g('r-proj2name'), p2tech = g('r-proj2tech'), p2desc = g('r-proj2desc');
   const tech = g('r-techskills'), soft = g('r-softskills'), certs = g('r-certs'), langs = g('r-languages');
 
-  if (!(name || email || summary || degree || jobtitle || tech || p1name)) return;
+  if (!(name || email || summary || degree || jobtitle || tech || p1name)) {
+    document.getElementById('resumePreview').innerHTML = '<p class="preview-empty">Start filling in your details to see the live preview.</p>';
+    return;
+  }
 
   let html = '';
   if (name) html += `<h2 style="text-align:center;border:none;margin-bottom:2px;">${esc(name)}</h2>`;
@@ -501,11 +551,13 @@ function runAIAnalysis() {
   }
   score = Math.min(score, 100);
 
-  // Animate score
-  const circle = document.getElementById('scoreCircle');
+  // Animate score and fill the meter
+  const meter = document.getElementById('atsScoreMeter');
   const numEl = document.getElementById('atsScoreNum');
-  const circumference = 327;
-  circle.style.strokeDashoffset = circumference - (circumference * score / 100);
+  if (meter) {
+    meter.style.width = score + '%';
+    meter.dataset.level = score >= 80 ? 'high' : score >= 50 ? 'mid' : 'low';
+  }
   let cur = 0;
   const scoreAnim = setInterval(() => {
     cur += 2;
@@ -513,20 +565,20 @@ function runAIAnalysis() {
     numEl.textContent = cur;
   }, 20);
   document.getElementById('atsScoreLabel').textContent =
-    score >= 80 ? '🟢 Excellent — your resume is well-optimized!' :
-    score >= 50 ? '🟡 Good — a few improvements will boost your chances.' :
-    '🔴 Needs work — follow the suggestions below.';
+    score >= 80 ? 'Well optimized. Keep the keywords specific to the role.' :
+    score >= 50 ? 'Solid base. The fixes below will raise the score.' :
+    'Needs work. Start with the sections and keywords called out below.';
 
   // 2) Keyword Analysis
   if (targetRole && roleKeywords[targetRole]) {
     const kw = roleKeywords[targetRole];
     const found = kw.filter(k => text.includes(k.toLowerCase()));
     const missing = kw.filter(k => !text.includes(k.toLowerCase()));
-    let kwHTML = '<div style="margin-bottom:8px;font-size:0.82rem;color:var(--text-secondary);">Found (' + found.length + '/' + kw.length + '):</div>';
-    kwHTML += found.slice(0, 10).map(k => `<span class="keyword-tag found">✓ ${k}</span>`).join('');
+    let kwHTML = '<p class="ai-mini-label">Included ' + found.length + ' of ' + kw.length + '</p>';
+    kwHTML += found.slice(0, 10).map(k => `<span class="keyword-tag found">${k}</span>`).join('');
     if (missing.length) {
-      kwHTML += '<div style="margin-top:10px;margin-bottom:8px;font-size:0.82rem;color:var(--text-secondary);">Missing — consider adding:</div>';
-      kwHTML += missing.slice(0, 8).map(k => `<span class="keyword-tag missing">+ ${k}</span>`).join('');
+      kwHTML += '<p class="ai-mini-label">Missing from the sheet</p>';
+      kwHTML += missing.slice(0, 8).map(k => `<span class="keyword-tag missing">${k}</span>`).join('');
     }
     document.getElementById('keywordContent').innerHTML = kwHTML;
   } else {
@@ -540,23 +592,23 @@ function runAIAnalysis() {
   const suggestVerbs = allVerbs.filter(v => !desc.includes(v.toLowerCase()));
   let verbHTML = '';
   if (usedVerbs.length) {
-    verbHTML += '<div class="suggestion-item success">✅ Great — you\'re using strong verbs: <strong>' + usedVerbs.slice(0, 5).join(', ') + '</strong></div>';
+    verbHTML += '<div class="suggestion-item success"><span class="suggestion-flag">Strong</span> Verbs detected: <strong>' + usedVerbs.slice(0, 5).join(', ') + '</strong></div>';
   }
   if (usedVerbs.length < 3) {
-    verbHTML += '<div class="suggestion-item warning">⚠ Try starting bullet points with: <strong>' + suggestVerbs.slice(0, 6).join(', ') + '</strong></div>';
+    verbHTML += '<div class="suggestion-item warning"><span class="suggestion-flag">Fix</span> Try starting bullets with: <strong>' + suggestVerbs.slice(0, 6).join(', ') + '</strong></div>';
   }
-  if (!desc.trim()) verbHTML = '<div class="suggestion-item warning">⚠ Add experience/project descriptions to get verb analysis</div>';
+  if (!desc.trim()) verbHTML = '<div class="suggestion-item warning"><span class="suggestion-flag">Fix</span> Add experience or project descriptions to get a verb reading.</div>';
   document.getElementById('actionVerbContent').innerHTML = verbHTML;
 
   // 4) Quantifiable Achievements
   const hasNumbers = /\d+%|\d+\+|\d+x|\$\d+|\d+k|\d+ (users|requests|customers|clients|team|projects|features)/.test(desc);
   let achHTML = '';
   if (hasNumbers) {
-    achHTML += '<div class="suggestion-item success">✅ Great job including measurable results!</div>';
+    achHTML += '<div class="suggestion-item success"><span class="suggestion-flag">Strong</span> Measurable results found.</div>';
   } else if (desc.trim()) {
-    achHTML += '<div class="suggestion-item warning">⚠ No quantifiable metrics detected. Try adding specific numbers.</div>';
+    achHTML += '<div class="suggestion-item warning"><span class="suggestion-flag">Fix</span> No numbers found. Add specific metrics where you can.</div>';
   }
-  achHTML += '<div class="suggestion-item">💡 Examples of strong metrics:<br>• "Reduced load time by <strong>40%</strong>"<br>• "Served <strong>10K+ daily</strong> users"<br>• "Increased revenue by <strong>$50K</strong>"<br>• "Led a team of <strong>5 engineers</strong>"</div>';
+  achHTML += '<div class="suggestion-item"><span class="suggestion-flag">Model</span> What a metric looks like:<ul class="suggestion-list"><li>Reduced load time by <strong>40%</strong></li><li>Served <strong>10K+</strong> daily users</li><li>Increased revenue by <strong>$50K</strong></li><li>Led a team of <strong>5 engineers</strong></li></ul></div>';
   document.getElementById('achievementContent').innerHTML = achHTML;
 
   // 5) Improvement Tips
@@ -573,7 +625,7 @@ function runAIAnalysis() {
   if (tips.length === 0) tips.push({t:'Your resume looks comprehensive! Keep refining with the keyword suggestions.', w:false});
 
   document.getElementById('improvementContent').innerHTML = tips.map(t =>
-    `<div class="suggestion-item ${t.w ? 'warning' : ''}">${t.w ? '⚠' : '💡'} ${t.t}</div>`
+    `<div class="suggestion-item ${t.w ? 'warning' : ''}"><span class="suggestion-flag">${t.w ? 'Fix' : 'Idea'}</span> ${t.t}</div>`
   ).join('');
 }
 
@@ -595,8 +647,7 @@ function suggestActionVerbs() {
 function copyVerb(el, verb) {
   navigator.clipboard.writeText(verb + ' ');
   el.classList.add('copied');
-  el.textContent = '✓ ' + verb;
-  setTimeout(() => { el.classList.remove('copied'); el.textContent = verb; }, 1500);
+  setTimeout(() => { el.classList.remove('copied'); }, 1500);
 }
 
 function closeVerbModal() { document.getElementById('verbModal').style.display = 'none'; }
@@ -604,15 +655,15 @@ function closeVerbModal() { document.getElementById('verbModal').style.display =
 // ── Download Resume as PDF ──
 function downloadResume() {
   const preview = document.getElementById('resumePreview');
-  if (preview.querySelector('p[style*="padding-top:200px"]')) { alert('Please fill in your resume first!'); return; }
+  if (preview.querySelector('.preview-empty')) { alert('Please fill in your resume first!'); return; }
   const w = window.open('', '_blank');
   w.document.write(`<!DOCTYPE html><html><head><title>Resume</title><style>
-    body{font-family:Arial,sans-serif;max-width:800px;margin:40px auto;color:#1a1a2e;line-height:1.6;padding:20px;}
-    h2{font-size:1.6rem;border-bottom:2px solid #7c3aed;padding-bottom:6px;margin-bottom:10px;}
-    h3{font-size:0.9rem;color:#5a5a8a;text-transform:uppercase;letter-spacing:1.5px;border-bottom:1px solid #e5e5ee;padding-bottom:4px;margin-top:14px;margin-bottom:8px;}
-    p,li{font-size:0.85rem;color:#3a3a5a;}.contact-line{text-align:center;color:#666;font-size:0.8rem;}
+    body{font-family:Georgia,'Times New Roman',serif;max-width:800px;margin:40px auto;color:#1a1a1a;line-height:1.6;padding:20px;}
+    h2{font-size:1.6rem;border-bottom:2px solid #C63C24;padding-bottom:6px;margin-bottom:10px;}
+    h3{font-size:0.9rem;color:#5a4a3a;text-transform:uppercase;letter-spacing:1.5px;border-bottom:1px solid #ddd3c2;padding-bottom:4px;margin-top:14px;margin-bottom:8px;}
+    p,li{font-size:0.85rem;color:#3a342c;}.contact-line{text-align:center;color:#666;font-size:0.8rem;}
     .bullet-list{list-style:disc;padding-left:20px;}.skill-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
-    .skill-tag{padding:3px 10px;background:#f0f0f8;color:#4a4a6a;border-radius:4px;font-size:0.78rem;}
+    .skill-tag{padding:3px 10px;background:#f3ede2;color:#4a4238;border-radius:2px;font-size:0.78rem;}
     @media print{body{margin:20px;}}
   </style></head><body>${preview.innerHTML}</body></html>`);
   w.document.close();
@@ -631,10 +682,10 @@ let reviewedCards = new Set();
 function initConcepts() {
   const grid = document.getElementById('studyRoleGrid');
   grid.innerHTML = '';
-  Object.entries(studyPaths).forEach(([name, data]) => {
+  Object.entries(studyPaths).forEach(([name], i) => {
     const card = document.createElement('div');
     card.className = 'study-role-card';
-    card.innerHTML = `<div class="sr-icon">${data.icon}</div><div class="sr-name">${name}</div>`;
+    card.innerHTML = `<div class="sr-icon">${String(i + 1).padStart(2, '0')}</div><div class="sr-name">${name}</div>`;
     card.onclick = () => {
       selectedStudyRole = name;
       document.querySelectorAll('.study-role-card').forEach(c => c.classList.remove('active'));
@@ -668,13 +719,13 @@ function renderStudyPath(roleName) {
       const pct = done ? 100 : 0;
       html += `<div class="topic-card" onclick="openStudyCards('${roleName}',${li},${ti})">
         <div class="topic-card-header">
-          <span class="topic-card-icon">${topic.icon}</span>
+          <span class="topic-card-icon">${String(ti + 1).padStart(2, '0')}</span>
           <span class="topic-card-name">${topic.name}</span>
         </div>
         <div class="topic-card-desc">${topic.desc}</div>
         <div class="topic-card-footer">
-          <span class="topic-card-count">📇 ${topic.cards.length} flashcards</span>
-          <span class="topic-card-btn">${done ? '✅ Reviewed' : '📖 Study'}</span>
+          <span class="topic-card-count">${topic.cards.length} cards</span>
+          <span class="topic-card-btn">${done ? 'Reviewed' : 'Study'}</span>
         </div>
         <div class="topic-card-progress"><div class="topic-card-progress-fill" style="width:${pct}%"></div></div>
       </div>`;
@@ -689,7 +740,7 @@ function openStudyCards(roleName, levelIdx, topicIdx) {
   studyCardData = topic.cards;
   studyCardIndex = 0;
 
-  document.getElementById('studyCardTitle').textContent = topic.icon + ' ' + topic.name;
+  document.getElementById('studyCardTitle').textContent = topic.name;
   document.getElementById('studyCardDesc').textContent = topic.desc;
   document.getElementById('studyCardModal').style.display = 'flex';
   showStudyCard();
@@ -754,7 +805,6 @@ function initSpeechRecognition() {
   r.onstart = () => {
     isListening = true;
     document.getElementById('micBtn').classList.add('listening');
-    document.getElementById('micIcon').textContent = '🔴';
     document.getElementById('micStatus').style.display = 'flex';
     document.getElementById('micStatusText').textContent = 'Listening...';
   };
@@ -772,7 +822,6 @@ function initSpeechRecognition() {
   r.onend = () => {
     isListening = false;
     document.getElementById('micBtn').classList.remove('listening');
-    document.getElementById('micIcon').textContent = '🎤';
     document.getElementById('micStatus').style.display = 'none';
     // Auto-send if we have text
     const input = document.getElementById('chatInput');
@@ -784,7 +833,6 @@ function initSpeechRecognition() {
   r.onerror = (e) => {
     isListening = false;
     document.getElementById('micBtn').classList.remove('listening');
-    document.getElementById('micIcon').textContent = '🎤';
     document.getElementById('micStatus').style.display = 'none';
     if (e.error !== 'no-speech' && e.error !== 'aborted') {
       console.warn('Speech recognition error:', e.error);
@@ -810,19 +858,12 @@ function toggleMic() {
 function toggleVoiceMode() {
   voiceMode = !voiceMode;
   const btn = document.getElementById('voiceToggle');
-  const icon = document.getElementById('voiceIcon');
   const label = document.getElementById('voiceLabel');
 
-  if (voiceMode) {
-    btn.classList.add('active');
-    icon.textContent = '🔊';
-    label.textContent = 'Voice On';
-  } else {
-    btn.classList.remove('active');
-    icon.textContent = '🔇';
-    label.textContent = 'Voice Off';
-    window.speechSynthesis.cancel();
-  }
+  btn.classList.toggle('active', voiceMode);
+  btn.setAttribute('aria-pressed', voiceMode ? 'true' : 'false');
+  if (label) label.textContent = voiceMode ? 'Voice on' : 'Voice off';
+  if (!voiceMode) window.speechSynthesis.cancel();
 }
 
 function speakText(text) {
@@ -859,17 +900,17 @@ function updateStartBtn() {
   if (selectedRole !== null && selectedLevel) {
     btn.disabled = false;
     const roleName = Object.keys(interviewDB)[selectedRole];
-    btn.textContent = `Start ${roleName} Interview`;
+    btn.textContent = `Start ${roleName} interview`;
   }
 }
 
 function initRoles() {
   const grid = document.getElementById('roleGrid');
   grid.innerHTML = '';
-  Object.entries(interviewDB).forEach(([name, data], i) => {
+  Object.entries(interviewDB).forEach(([name], i) => {
     const card = document.createElement('div');
     card.className = 'role-card';
-    card.innerHTML = `<div class="role-icon">${data.icon}</div><h4>${name}</h4>`;
+    card.innerHTML = `<div class="role-icon">${String(i + 1).padStart(2, '0')}</div><h4>${name}</h4>`;
     card.onclick = () => {
       selectedRole = i;
       document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
@@ -915,7 +956,7 @@ function startInterview() {
   document.getElementById('interviewSetup').style.display = 'none';
   document.getElementById('interviewChat').style.display = 'block';
   document.getElementById('sessionSummary').style.display = 'none';
-  document.getElementById('interviewRole').textContent = role.icon + ' ' + roleName;
+  document.getElementById('interviewRole').textContent = roleName;
   document.getElementById('interviewLevelBadge').textContent = selectedLevel.charAt(0).toUpperCase() + selectedLevel.slice(1);
   document.getElementById('interviewDomainBadge').textContent = selectedDomain.charAt(0).toUpperCase() + selectedDomain.slice(1);
   document.getElementById('interviewCounter').textContent = `Q1/${currentQuestions.length}`;
@@ -927,7 +968,7 @@ function startInterview() {
 
 function askQuestion() {
   if (interviewQIndex >= currentQuestions.length) {
-    addMsg('ai', `🎉 **Interview Complete!** You answered all ${currentQuestions.length} questions.\n\n📊 Generating your performance report...`);
+    addMsg('ai', `**Interview complete.** You answered all ${currentQuestions.length} questions.\n\nFolding your performance report...`);
     interviewCount++;
     setTimeout(() => showSessionSummary(), 1500);
     return;
@@ -943,7 +984,7 @@ function askQuestion() {
   setTimeout(() => {
     typing.remove();
     const q = currentQuestions[interviewQIndex];
-    const prefix = interviewQIndex === 0 ? `Let's begin! Here's your first question:\n\n` : '';
+    const prefix = interviewQIndex === 0 ? `Let's begin. First question:\n\n` : '';
     addMsg('ai', prefix + `**Q${interviewQIndex + 1}/${currentQuestions.length}:** ${q.q}`);
   }, 1000);
 }
@@ -971,8 +1012,7 @@ function sendAnswer() {
     const avgScore = Math.round((scores.relevance + scores.depth + scores.clarity) / 3);
 
     // Chat feedback (brief)
-    const emoji = avgScore >= 8 ? '🟢' : avgScore >= 5 ? '🟡' : '🔴';
-    addMsg('ai', `${emoji} **Score: ${avgScore}/10** — Check the feedback panel for detailed analysis, ideal answer, and evaluation criteria. →`);
+    addMsg('ai', `**Score: ${avgScore}/10.** The feedback panel has the detailed read, the ideal answer, and the criteria.`);
 
     // Update feedback panel
     showFeedbackPanel(text, q, scores);
@@ -1049,25 +1089,25 @@ function showFeedbackPanel(answer, question, scores) {
   if (answer.split(/\s+/).length < 20) tips.push('Aim for longer, more detailed responses (30-60 words minimum)');
 
   document.getElementById('fbFeedback').innerHTML = `
-    <div class="fb-section-title">💬 Feedback</div>
-    <div class="fb-section-body">${fbText}
-    ${tips.length ? '<ul>' + tips.map(t => `<li>${t}</li>`).join('') + '</ul>' : ''}</div>
+    <div class="fb-section-title">Feedback</div>
+    <div class="fb-section-body"><p>${fbText}</p>
+    ${tips.length ? '<ul class="fb-tips">' + tips.map(t => `<li>${t}</li>`).join('') + '</ul>' : ''}</div>
   `;
 
   // Ideal answer
   document.getElementById('fbIdealAnswer').innerHTML = `
-    <div class="fb-section-title">✅ Ideal Answer</div>
+    <div class="fb-section-title">Ideal answer</div>
     <div class="fb-ideal">${question.ideal}</div>
   `;
 
   // Evaluation criteria
   const criteriaHTML = question.criteria.map(c => {
     const met = scores.criteriaMet.includes(c);
-    return `<li><span class="fb-criteria-icon">${met ? '✅' : '❌'}</span>${c}</li>`;
+    return `<li><span class="fb-criteria-icon ${met ? 'met' : 'missed'}"></span>${c}</li>`;
   }).join('');
 
   document.getElementById('fbCriteria').innerHTML = `
-    <div class="fb-section-title">📋 Evaluation Criteria (${scores.criteriaMet.length}/${question.criteria.length} met)</div>
+    <div class="fb-section-title">Criteria met · ${scores.criteriaMet.length}/${question.criteria.length}</div>
     <ul class="fb-criteria-list">${criteriaHTML}</ul>
   `;
 }
@@ -1100,7 +1140,7 @@ function endInterview() {
   document.querySelectorAll('.level-chip').forEach(c => c.classList.remove('active'));
   const btn = document.getElementById('startInterviewBtn');
   btn.disabled = true;
-  btn.textContent = 'Select a Role to Begin';
+  btn.textContent = 'Select a role to begin';
 }
 
 function showSessionSummary() {
@@ -1144,21 +1184,21 @@ function showSessionSummary() {
 
   // Breakdown bars
   document.getElementById('summaryBreakdown').innerHTML = `
-    <h4>Score Breakdown</h4>
+    <h4>Score breakdown</h4>
     <div class="breakdown-row">
-      <div class="breakdown-label"><span>🎯 Relevance</span><span>${avgR}/10</span></div>
+      <div class="breakdown-label"><span>Relevance</span><span>${avgR}/10</span></div>
       <div class="breakdown-bar"><div class="breakdown-bar-fill relevance" style="width:${avgR*10}%"></div></div>
     </div>
     <div class="breakdown-row">
-      <div class="breakdown-label"><span>🔍 Depth</span><span>${avgD}/10</span></div>
+      <div class="breakdown-label"><span>Depth</span><span>${avgD}/10</span></div>
       <div class="breakdown-bar"><div class="breakdown-bar-fill depth" style="width:${avgD*10}%"></div></div>
     </div>
     <div class="breakdown-row">
-      <div class="breakdown-label"><span>✨ Clarity</span><span>${avgC}/10</span></div>
+      <div class="breakdown-label"><span>Clarity</span><span>${avgC}/10</span></div>
       <div class="breakdown-bar"><div class="breakdown-bar-fill clarity" style="width:${avgC*10}%"></div></div>
     </div>
     <div class="breakdown-row">
-      <div class="breakdown-label"><span>📋 Criteria Met</span><span>${criteriaPct}%</span></div>
+      <div class="breakdown-label"><span>Criteria met</span><span>${criteriaPct}%</span></div>
       <div class="breakdown-bar"><div class="breakdown-bar-fill criteria" style="width:${criteriaPct}%"></div></div>
     </div>
   `;
@@ -1176,30 +1216,30 @@ function showSessionSummary() {
 
   // Improvements
   const improvements = [];
-  if (avgR < 6) improvements.push({icon: '🎯', text: 'Relevance: Focus on using domain-specific terminology and directly addressing the question topic. Study the ideal answers to learn key concepts.'});
-  if (avgD < 6) improvements.push({icon: '🔍', text: 'Depth: Provide more detailed answers with examples, trade-offs, and real-world use cases. Aim for 30-60 words minimum.'});
-  if (avgC < 6) improvements.push({icon: '✨', text: 'Clarity: Structure your answers using numbered points, frameworks (like STAR), or clear sections. Use transition words.'});
-  if (criteriaPct < 50) improvements.push({icon: '📋', text: 'Evaluation Criteria: Many key evaluation points were missed. Review the ideal answers and practice addressing each criterion.'});
+  if (avgR < 6) improvements.push({text: 'Relevance: focus on domain-specific terminology and answer the question that was actually asked. Study the ideal answers to learn the expected concepts.'});
+  if (avgD < 6) improvements.push({text: 'Depth: add examples, trade-offs, and real-world use cases. Aim for 30-60 words minimum.'});
+  if (avgC < 6) improvements.push({text: 'Clarity: structure answers with numbered points, a framework like STAR, or clear sections, and use transition words.'});
+  if (criteriaPct < 50) improvements.push({text: 'Evaluation criteria: many key points were missed. Review the ideal answers and practice addressing each criterion.'});
   const lowScoreQs = sessionScores.filter((s,i) => Math.round((s.scores.relevance + s.scores.depth + s.scores.clarity) / 3) < 5);
-  if (lowScoreQs.length > 0) improvements.push({icon: '📚', text: `${lowScoreQs.length} question(s) scored below average. Revisit the Study Concepts section to strengthen weak areas.`});
-  if (improvements.length === 0) improvements.push({icon: '🌟', text: 'No major weaknesses detected. Keep practicing to maintain your strong performance!'});
+  if (lowScoreQs.length > 0) improvements.push({text: `${lowScoreQs.length} question(s) scored below average. Revisit the Concepts fold to strengthen weak areas.`});
+  if (improvements.length === 0) improvements.push({text: 'No major weaknesses detected. Keep practicing to hold the level.'});
 
   document.getElementById('summaryImprovements').innerHTML = `<div class="improvement-list">${
-    improvements.map(i => `<div class="improvement-item"><span>${i.icon}</span>${i.text}</div>`).join('')
+    improvements.map(i => `<div class="improvement-item">${i.text}</div>`).join('')
   }</div>`;
 
   // Strengths
   const strengths = [];
-  if (avgR >= 7) strengths.push({icon: '🎯', text: 'Strong relevance — your answers directly address the questions with appropriate terminology.'});
-  if (avgD >= 7) strengths.push({icon: '🔍', text: 'Good depth — you provide detailed explanations with examples and nuance.'});
-  if (avgC >= 7) strengths.push({icon: '✨', text: 'Clear communication — your answers are well-structured and easy to follow.'});
-  if (criteriaPct >= 60) strengths.push({icon: '📋', text: `${criteriaPct}% of evaluation criteria met — you cover key points interviewers look for.`});
+  if (avgR >= 7) strengths.push({text: 'Strong relevance: answers address the questions directly with appropriate terminology.'});
+  if (avgD >= 7) strengths.push({text: 'Good depth: explanations include examples and nuance.'});
+  if (avgC >= 7) strengths.push({text: 'Clear communication: answers are well structured and easy to follow.'});
+  if (criteriaPct >= 60) strengths.push({text: `${criteriaPct}% of evaluation criteria met, covering the points interviewers look for.`});
   const highScoreQs = sessionScores.filter((s,i) => Math.round((s.scores.relevance + s.scores.depth + s.scores.clarity) / 3) >= 7);
-  if (highScoreQs.length > 0) strengths.push({icon: '⭐', text: `${highScoreQs.length} out of ${n} questions answered excellently.`});
-  if (strengths.length === 0) strengths.push({icon: '💪', text: 'Keep practicing to build your strengths. Every session improves your interview skills!'});
+  if (highScoreQs.length > 0) strengths.push({text: `${highScoreQs.length} out of ${n} questions answered at a strong level.`});
+  if (strengths.length === 0) strengths.push({text: 'Keep practicing to build strengths. Every session adds a fold.'});
 
   document.getElementById('summaryStrengths').innerHTML = `<div class="strength-list">${
-    strengths.map(s => `<div class="strength-item"><span>${s.icon}</span>${s.text}</div>`).join('')
+    strengths.map(s => `<div class="strength-item">${s.text}</div>`).join('')
   }</div>`;
 
   // Save to history for dashboard
@@ -1216,17 +1256,13 @@ function showSessionSummary() {
 //  Dashboard
 // ═══════════════════════════════════════════
 function updateDashboard() {
-  // Streak (simulated)
-  const streak = Math.max(1, Math.floor(Math.random() * 7) + 1);
-  document.getElementById('streakNum').textContent = streak;
-
   // Resume progress
   const fields = ['r-name','r-email','r-phone','r-summary','r-degree','r-university','r-jobtitle','r-techskills','r-proj1name','r-github'];
   const filled = fields.filter(id => document.getElementById(id).value.trim()).length;
   const pct = Math.round((filled / fields.length) * 100);
   document.getElementById('resumeProgress').style.width = pct + '%';
   document.getElementById('resumePercent').textContent = pct + '%';
-  document.getElementById('resumeStatus').textContent = pct === 0 ? 'Not started yet' : pct < 100 ? 'In progress...' : 'Complete! ✅';
+  document.getElementById('resumeStatus').textContent = pct === 0 ? 'Not started yet' : pct < 100 ? 'In progress.' : 'Complete.';
 
   // Concepts reviewed (from studyPaths)
   let totalTopics = 0;
@@ -1243,50 +1279,60 @@ function updateDashboard() {
   document.getElementById('interviewsDone').textContent = interviewCount;
   document.getElementById('interviewsProgress').style.width = Math.min(interviewCount * 20, 100) + '%';
 
-  // 📈 Performance Analytics (Use Case 3)
-  const history = performanceHistory.length > 0 ? performanceHistory : [
-    { date: 'Apr 1', score: 4, role: 'Frontend', strengths: ['HTML basics'], weaknesses: ['React Hooks'] },
-    { date: 'Apr 5', score: 6, role: 'Frontend', strengths: ['CSS Layouts'], weaknesses: ['System Design'] },
-    { date: 'Apr 12', score: 7, role: 'Frontend', strengths: ['JS Async'], weaknesses: ['Testing'] }
-  ];
+  // Activities folded: card stacks reviewed, mock sessions, resume draft
+  const activities = reviewedCards.size + interviewCount + (pct > 0 ? 1 : 0);
+  document.getElementById('streakNum').textContent = activities;
 
-  // Readiness Score: weighted (Resume 25% + Concepts 25% + Interview Avg 50%)
-  const avgInterviewScore = history.reduce((s,x) => s + x.score, 0) / history.length;
-  const readiness = Math.round((pct * 0.25) + (cPct * 0.25) + (avgInterviewScore * 10 * 0.5));
-  
+  // Performance history only contains what this session actually recorded
+  const history = performanceHistory;
+  const avgInterview = history.length
+    ? history.reduce((s, x) => s + x.score, 0) / history.length
+    : 0;
+
+  // Readiness: Resume 25% + Concepts 25% + Interview average 50%
+  const readiness = Math.round((pct * 0.25) + (cPct * 0.25) + (avgInterview * 10 * 0.5));
   document.getElementById('readinessScore').textContent = readiness + '%';
-  const circle = document.getElementById('readinessCircle');
-  const offset = 283 - (283 * readiness / 100);
-  circle.style.strokeDashoffset = offset;
-  
-  let label = 'Keep going!';
-  if (readiness > 80) label = 'You\'re Interview Ready! 🚀';
-  else if (readiness > 50) label = 'Great progress! Almost there.';
+
+  const meter = document.getElementById('readinessMeter');
+  if (meter) {
+    const fill = meter.querySelector('.readiness-meter-fill');
+    if (fill) fill.style.width = readiness + '%';
+    meter.dataset.level = readiness >= 80 ? 'high' : readiness >= 50 ? 'mid' : 'low';
+  }
+
+  const label = readiness >= 80 ? 'Interview ready.' :
+    readiness >= 50 ? 'Almost there. Close the named gap.' :
+    readiness >= 25 ? 'Folds forming. Keep adding to the sheet.' :
+    'Start folding: a resume section, a card stack, or one mock.';
   document.getElementById('readinessLabel').textContent = label;
 
-  // Render Performance Chart
+  // Render performance chart from real sessions
   const chart = document.getElementById('performanceChart');
   const dates = document.getElementById('performanceDates');
   chart.innerHTML = '';
   dates.innerHTML = '';
-  
-  history.slice(-5).forEach(session => {
-    const bar = document.createElement('div');
-    bar.className = 'chart-bar-wrapper';
-    bar.innerHTML = `
-      <div class="chart-bar" style="height: ${session.score * 10}%" data-score="${session.score}/10"></div>
-    `;
-    chart.appendChild(bar);
-    
-    const dateSpan = document.createElement('span');
-    dateSpan.textContent = session.date;
-    dates.appendChild(dateSpan);
-  });
 
-  // Strengths & Weaknesses (Qualitative)
+  if (history.length === 0) {
+    chart.innerHTML = '<p class="chart-empty">No mock interviews yet. Complete one to start the line.</p>';
+  } else {
+    history.slice(-5).forEach(session => {
+      const bar = document.createElement('div');
+      bar.className = 'chart-bar-wrapper';
+      bar.innerHTML = `
+        <div class="chart-bar" style="height: ${session.score * 10}%" data-score="${session.score}/10"></div>
+      `;
+      chart.appendChild(bar);
+
+      const dateSpan = document.createElement('span');
+      dateSpan.textContent = session.date;
+      dates.appendChild(dateSpan);
+    });
+  }
+
+  // Strengths & Weaknesses from recorded sessions
   const sList = document.getElementById('strengthsList');
   const wList = document.getElementById('weaknessesList');
-  
+
   const allS = [...new Set(history.flatMap(h => h.strengths))].slice(0, 4);
   const allW = [...new Set(history.flatMap(h => h.weaknesses))].slice(0, 4);
 
@@ -1411,34 +1457,34 @@ function runSkillGapAnalysis() {
   document.getElementById('skillGapResults').style.display = 'block';
 
   document.getElementById('sgSources').innerHTML = `
-    <span class="sg-source-tag ${hasResume ? 'active' : 'inactive'}">${hasResume ? '✅' : '❌'} Resume Analysis</span>
-    <span class="sg-source-tag ${hasInterview ? 'active' : 'inactive'}">${hasInterview ? '✅' : '❌'} Interview History</span>
-    <span class="sg-source-tag active">🎯 Goal: ${targetRole}</span>
-    <span class="sg-source-tag active">📊 Readiness: ${coveragePct}%</span>
+    <span class="sg-source-tag ${hasResume ? 'active' : 'inactive'}">Resume ${hasResume ? 'added' : 'not added'}</span>
+    <span class="sg-source-tag ${hasInterview ? 'active' : 'inactive'}">Interview ${hasInterview ? 'history' : 'not yet'}</span>
+    <span class="sg-source-tag active">Goal · ${targetRole}</span>
+    <span class="sg-source-tag active">Coverage · ${coveragePct}%</span>
   `;
 
   // Bars
   document.getElementById('sgSkillBars').innerHTML = skillAnalysis.map(s => {
     const pct = s.found ? 100 : s.partial ? 50 : 0;
     const cls = s.found ? 'high' : s.partial ? 'mid' : 'low';
-    const statusText = s.found ? '✓ Have' : s.partial ? '~ Partial' : '✗ Missing';
+    const statusText = s.found ? 'Have' : s.partial ? 'Partial' : 'Missing';
     return `<div class="sg-skill-row">
-      <div class="sg-skill-label"><span>${s.skill}${s.isCore ? ' ⭐' : ''}</span><span class="sg-status ${s.found ? 'have' : s.partial ? 'partial' : 'missing'}">${statusText}</span></div>
+      <div class="sg-skill-label"><span>${s.skill}${s.isCore ? ' <em class="sg-core">Core</em>' : ''}</span><span class="sg-status ${s.found ? 'have' : s.partial ? 'partial' : 'missing'}">${statusText}</span></div>
       <div class="sg-skill-bar"><div class="sg-skill-bar-fill ${cls}" style="width:${pct}%"></div></div>
     </div>`;
   }).join('');
 
   // Gap Summary
-  let gapHTML = `<div class="sg-gap-item"><span class="sg-gap-icon">✅</span>Detected <strong>${foundCount}</strong> matching skills</div>`;
+  let gapHTML = `<div class="sg-gap-item">Detected <strong>${foundCount}</strong> matching skills</div>`;
   const missingCore = skillAnalysis.filter(s => s.isCore && !s.found);
   if (missingCore.length > 0) {
-    gapHTML += `<div class="sg-gap-item"><span class="sg-gap-icon">🚨</span><strong>Missing Core Skills:</strong> ${missingCore.map(s => s.skill).join(', ')}</div>`;
+    gapHTML += `<div class="sg-gap-item"><strong>Missing core skills:</strong> ${missingCore.map(s => s.skill).join(', ')}</div>`;
   }
   
   if (hasInterview) {
     const lowScores = sessionScores.filter(s => (s.scores.relevance + s.scores.depth + s.scores.clarity)/3 < 6);
     if (lowScores.length > 0) {
-      gapHTML += `<div class="sg-gap-item"><span class="sg-gap-icon">🎤</span>Performance gaps in <strong>${lowScores.length}</strong> topics</div>`;
+      gapHTML += `<div class="sg-gap-item">Performance gaps in <strong>${lowScores.length}</strong> topics</div>`;
     }
   }
   document.getElementById('sgGapSummary').innerHTML = gapHTML;
@@ -1448,7 +1494,7 @@ function runSkillGapAnalysis() {
   
   // 1. Missing Core Skills
   missingCore.forEach(s => {
-    plan.push({ name: s.skill, reason: 'Essential core skill missing from resume', priority: 'critical', icon: '🔴', topic: reqs.topicMap[s.skill] });
+    plan.push({ name: s.skill, reason: 'Essential core skill missing from resume', priority: 'critical', topic: reqs.topicMap[s.skill] });
   });
 
   // 2. Interview Weaknesses
@@ -1456,20 +1502,20 @@ function runSkillGapAnalysis() {
     sessionScores.forEach(s => {
       const avg = (s.scores.relevance + s.scores.depth + s.scores.clarity)/3;
       if (avg < 6) {
-        plan.push({ name: s.question.split(' ').slice(0,3).join(' ') + '...', reason: `Scored ${Math.round(avg)}/10 in mock interview`, priority: 'high', icon: '🎤' });
+        plan.push({ name: s.question.split(' ').slice(0,3).join(' ') + '...', reason: `Scored ${Math.round(avg)}/10 in mock interview`, priority: 'high' });
       }
     });
   }
 
   // 3. Recommended Skills
   skillAnalysis.filter(s => !s.isCore && !s.found).slice(0, 3).forEach(s => {
-    plan.push({ name: s.skill, reason: 'Highly recommended for this career path', priority: 'medium', icon: '📘', topic: reqs.topicMap[s.skill] });
+    plan.push({ name: s.skill, reason: 'Highly recommended for this career path', priority: 'medium', topic: reqs.topicMap[s.skill] });
   });
 
   // 4. Concepts
   reqs.concepts.slice(0, 2).forEach(c => {
     if (!allResumeText.includes(c.toLowerCase())) {
-      plan.push({ name: c, reason: 'Key concept often tested in interviews', priority: 'medium', icon: '🧠', topic: reqs.topicMap[c] });
+      plan.push({ name: c, reason: 'Key concept often tested in interviews', priority: 'medium', topic: reqs.topicMap[c] });
     }
   });
 
@@ -1477,15 +1523,15 @@ function runSkillGapAnalysis() {
     <div class="sg-plan-item">
       <div class="sg-plan-num">${i + 1}</div>
       <div class="sg-plan-body">
-        <h5>${p.icon} ${p.name}</h5>
+        <h5>${p.name}</h5>
         <p>${p.reason}</p>
       </div>
-      <div style="display:flex; align-items:center; gap:12px;">
+      <div class="sg-plan-actions">
         <span class="sg-plan-priority ${p.priority}">${p.priority}</span>
         ${p.topic ? `<button class="btn-sm" onclick="jumpToTopic('${targetRole}', '${p.topic}')">Study</button>` : ''}
       </div>
     </div>
-  `).join('') || '<p>No gaps found! You are ready for the interview.</p>';
+  `).join('') || '<p>No gaps found. You are ready for the interview.</p>';
 }
 
 function jumpToTopic(roleName, topicName) {
@@ -1587,7 +1633,6 @@ async function getAIResponse(query) {
 document.addEventListener('DOMContentLoaded', () => {
   initConcepts();
   initRoles();
-  animateCounters();
   
   // Check for existing session
   const loggedInAs = localStorage.getItem('prepai_logged_in_as');
@@ -1602,10 +1647,6 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('navLogoutBtn').style.display = 'flex';
       syncSidebarProfile();
     }
-  } else {
-    setTimeout(() => {
-      document.getElementById('authModal').classList.add('active');
-    }, 1200);
   }
 
   // URL Hash Navigation
