@@ -1563,21 +1563,39 @@ function toggleAI() {
   }
 }
 
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatAIMessage(text) {
+  return escapeHtml(text)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+}
+
 async function sendAIMessage() {
   const input = document.getElementById('aiInput');
   const query = input.value.trim();
   if (!query) return;
 
-  addAIMessage(query, 'user');
+  addAIMessage(escapeHtml(query), 'user');
   input.value = '';
 
   const indicator = addAIMessage('<div class="typing-dots"><span></span><span></span><span></span></div>', 'bot typing');
-  
-  setTimeout(async () => {
-    indicator.remove();
-    const response = await getAIResponse(query);
-    addAIMessage(response, 'bot');
-  }, 800 + Math.random() * 1000);
+
+  // Keep the typing indicator visible until the AI actually answers
+  const [response] = await Promise.all([
+    getAIResponse(query),
+    new Promise(resolve => setTimeout(resolve, 700))
+  ]);
+
+  indicator.remove();
+  addAIMessage(formatAIMessage(response), 'bot');
 }
 
 function addAIMessage(text, type) {
@@ -1604,26 +1622,42 @@ async function getAIResponse(query) {
   };
 
   try {
-    // Call our local hackathon backend
-    const response = await fetch('http://127.0.0.1:3000/api/chat', {
+    // Same origin when served by Express; otherwise reach the local backend directly
+    const apiUrl = window.location.port === '3000'
+      ? '/api/chat'
+      : 'http://127.0.0.1:3000/api/chat';
+
+    const response = await fetch(apiUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message: query, context: context })
     });
 
-    if (!response.ok) throw new Error('Backend not running');
-    
+    if (!response.ok) {
+      let detail = `HTTP ${response.status}`;
+      try {
+        const err = await response.json();
+        const nested = typeof err.details === 'string'
+          ? err.details
+          : err.details?.error?.message || err.details?.message;
+        detail = nested || err.error || detail;
+      } catch (_) { /* keep status text */ }
+      throw new Error(detail);
+    }
+
     const data = await response.json();
+    if (!data.response) throw new Error('AI provider returned an empty response');
     return data.response;
 
   } catch (error) {
-    console.warn('Real AI Backend not detected, falling back to mock logic.', error);
-    
+    console.warn('PrepAI backend request failed, using offline fallback:', error);
+
     // Fallback Mock AI Logic (Keep this for when server is offline)
     const q = query.toLowerCase();
-    if (q.includes('resume') || q.includes('cv')) return `Hey ${name}, for a **${role}** role, your resume should emphasize projects that demonstrate problem-solving. (Note: Run 'node server.js' for real AI responses!)`;
-    if (q.includes('hi') || q.includes('hello')) return `Hi ${name}! I'm the PrepAI Coach. To get real AI answers, make sure your Node.js backend is running at localhost:3000!`;
-    return `I see you're asking about "${query}". To get a real AI response from ChatGPT or Gemini, please start the provided server.js backend!`;
+    const hint = `Server said: ${error.message}`;
+    if (q.includes('resume') || q.includes('cv')) return `Hey ${name}, for a **${role}** role, your resume should emphasize projects that demonstrate problem-solving. (${hint})`;
+    if (q.includes('hi') || q.includes('hello')) return `Hi ${name}! I couldn't reach the AI backend (${error.message}). Run \`npm start\`, then check http://localhost:3000/health and refresh.`;
+    return `I see you're asking about "${query}". I couldn't reach the AI backend (${error.message}). Make sure the Node server is running with \`npm start\` at localhost:3000.`;
   }
 }
 

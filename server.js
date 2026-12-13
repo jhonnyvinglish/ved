@@ -27,6 +27,9 @@ if (process.env.GROQ_API_KEY) {
 // AI Provider toggle: 'gemini', 'openai', or 'groq'
 const AI_PROVIDER = (process.env.AI_PROVIDER || 'gemini').toLowerCase();
 
+// Groq model (override with GROQ_MODEL in .env if your account has others)
+const GROQ_MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-20b';
+
 app.post('/api/chat', async (req, res) => {
   const { message, context } = req.body;
 
@@ -118,7 +121,7 @@ async function callGroq(message, context) {
       { role: "system", content: `You are PrepAI Coach. Context: ${JSON.stringify(context)}` },
       { role: "user", content: message }
     ],
-    model: "llama-3.3-70b-versatile",
+    model: GROQ_MODEL,
   });
 
   return completion.choices[0].message.content;
@@ -130,6 +133,6 @@ app.get('/health', (req, res) => res.send('PrepAI Backend is Healthy!'));
 app.listen(PORT, () => {
   console.log('-----------------------------------------');
   console.log(`🚀 PrepAI Backend running on http://localhost:${PORT}`);
-  console.log(`🤖 Active AI Provider: ${AI_PROVIDER.toUpperCase()}`);
+  console.log(`🤖 Active AI Provider: ${AI_PROVIDER.toUpperCase()}${AI_PROVIDER === 'groq' ? ` (model: ${GROQ_MODEL})` : ''}`);
   console.log('-----------------------------------------');
 });

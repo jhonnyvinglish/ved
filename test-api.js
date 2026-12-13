@@ -11,7 +11,7 @@ async function testGroq() {
   try {
     const client = new Groq({ apiKey: API_KEY });
     const response = await client.chat.completions.create({
-      model: 'llama-3.3-70b-versatile',
+      model: process.env.GROQ_MODEL || 'openai/gpt-oss-20b',
       messages: [{ role: 'user', content: 'Say hello in one sentence.' }]
     });
     console.log('✅ Groq API is WORKING!');
